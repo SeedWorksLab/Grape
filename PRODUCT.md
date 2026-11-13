@@ -1,0 +1,15 @@
+# Grape product direction
+
+1. Open to a gentle time-of-day greeting and a dated, source-attributed briefing. Reserve “breaking” for verified urgent events, with a visible timestamp and a way to inspect coverage. Never generate a claim without a traceable source.
+2. Follow a topic or unfolding story and receive short, cited updates across publishers. Distinguish a topic, an event, and an article; do not treat headline similarity as proof that two reports corroborate one another.
+3. Select publishers. Filter candidate articles using explicit interests and locally learned triage choices, but leave users in control of sources and allow them to inspect why an item was suggested. Avoid reinforcing only one viewpoint.
+4. One card at a time: left skips, up saves a concise summary, right saves the full-article link. Provide equivalent accessible buttons. Afterwards, read the queue sequentially, retaining publisher attribution.
+5. Offline access to saved metadata and summaries, reliable refresh and clear errors; never lose a saved queue because of an update or a failed network request. No paywall bypass. Only show full text where licensed or explicitly provided by an authorized source.
+6. Android first. Electron and hosted web later, sharing the design language and GitHub release feed. Desktop auto-update must be configured against signed releases and tested before being advertised; Android update delivery must likewise be explicitly designed and tested.
+
+## Decisions still needed
+
+- Which publishers and feeds are licensed/allowed for excerpts, full-text use and AI processing? RSS access alone does not grant republishing rights.
+- Which AI service, hosting/privacy model, languages and budget? Will users configure their own provider, or will SeedWorks operate one? Do not embed a provider secret in the client or run paid requests without consent.
+- What counts as “critical” breaking news and how will it be corroborated, rate-limited and delivered? A polling client cannot promise real-time alerts while closed.
+- Is the eventual web reader public or account-required? GitHub Pages is a static host; browser cross-origin RSS and secret-backed AI require a separately designed service.

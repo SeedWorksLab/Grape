@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Grape",
+    "slug": "grape",
+    "version": "0.1.0",
+    "scheme": "grape",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "lab.seedworks.grape",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#E5F4E8",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": ["expo-router", "expo-sqlite", ["expo-splash-screen", {
+      "image": "./assets/splash-icon.png",
+      "imageWidth": 200,
+      "backgroundColor": "#F3EEE3"
+    }]],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

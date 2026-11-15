@@ -3,8 +3,11 @@ import { Linking } from 'react-native';
 import { ActivityIndicator, Button, List, Text } from 'react-native-paper';
 import { Page } from '../components/page';
 import { ALL_RELEASES_URL, fetchReleases, type GrapeRelease } from '../config/releases';
+import { useLanguage } from '../localization/language-context';
+import { LOCALES } from '../localization/translations';
 
 export default function Updates() {
+  const { language, t } = useLanguage();
   const [releases, setReleases] = useState<GrapeRelease[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -29,22 +32,22 @@ export default function Updates() {
   }, []);
   const latest = releases.find((release) => !release.prerelease);
   return (
-    <Page eyebrow="Grape · early development" title="Updates & releases.">
-      <Text variant="bodyLarge">Releases are checked against the official Grape GitHub repository. Automatic installation is not available yet.</Text>
+    <Page eyebrow={t('updatesEyebrow')} title={t('updatesTitle')}>
+      <Text variant="bodyLarge">{t('updatesIntro')}</Text>
       {loading ? <ActivityIndicator style={{ marginTop: 24 }} /> : <>
-        {failed ? <Text accessibilityRole="alert" style={{ marginTop: 20 }}>Could not reach GitHub. Your saved news is unaffected.</Text> : null}
+        {failed ? <Text accessibilityRole="alert" style={{ marginTop: 20 }}>{t('updatesFailed')}</Text> : null}
         <Text variant="titleMedium" style={{ marginTop: 24 }}>
-          {latest ? `Latest stable: ${latest.tag}` : 'No stable release published yet'}
+          {latest ? t('latestStable', { tag: latest.tag }) : t('noStable')}
         </Text>
         {releases.map((release) => (
           <List.Item key={release.url}
-            title={`${release.name} ${release.prerelease ? '· preview' : '· stable'}`}
-            description={release.publishedAt ? new Date(release.publishedAt).toLocaleDateString() : release.tag}
+            title={`${release.name} · ${t(release.prerelease ? 'preview' : 'stable')}`}
+            description={release.publishedAt ? new Date(release.publishedAt).toLocaleDateString(LOCALES[language]) : release.tag}
             onPress={() => void Linking.openURL(release.url)}
-            accessibilityLabel={`View ${release.name} on GitHub`} />
+            accessibilityLabel={t('viewRelease', { name: release.name })} />
         ))}
-        <Button onPress={() => void load()}>Check again</Button>
-        <Button onPress={() => void Linking.openURL(ALL_RELEASES_URL)}>All releases on GitHub ↗</Button>
+        <Button onPress={() => void load()}>{t('checkAgain')}</Button>
+        <Button onPress={() => void Linking.openURL(ALL_RELEASES_URL)}>{t('allReleases')}</Button>
       </>}
     </Page>
   );

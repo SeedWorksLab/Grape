@@ -3,11 +3,14 @@ import { useMemo } from 'react';
 import { Button, Card, Text } from 'react-native-paper';
 import type { Article, Decision } from '../models/news';
 import { useGrapeTheme } from '../theme';
+import { useLanguage } from '../localization/language-context';
+import { LOCALES } from '../localization/translations';
 
 export function NewsCard({ article, onChoose, busy }: {
   article: Article; onChoose: (decision: Decision) => void; busy: boolean;
 }) {
   const theme = useGrapeTheme();
+  const { language, t } = useLanguage();
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, gesture) =>
       Math.abs(gesture.dx) > 25 || Math.abs(gesture.dy) > 25,
@@ -28,20 +31,20 @@ export function NewsCard({ article, onChoose, busy }: {
             {article.title}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            {article.excerpt || 'No excerpt supplied by this publisher.'}
+            {article.excerpt || t('excerptMissing')}
           </Text>
           <Text variant="labelSmall" style={styles.date}>
-            {article.publishedAt ? new Date(article.publishedAt).toLocaleString() : 'Publication time unavailable'}
+            {article.publishedAt ? new Date(article.publishedAt).toLocaleString(LOCALES[language]) : t('timeMissing')}
           </Text>
-          <Button accessibilityLabel={`Open ${article.sourceName} article at publisher`}
-            onPress={() => void Linking.openURL(article.url)}>View source ↗</Button>
+          <Button accessibilityLabel={t('viewSourceA11y', { name: article.sourceName })}
+            onPress={() => void Linking.openURL(article.url)}>{t('viewSource')}</Button>
         </Card.Content>
       </Card>
-      <Text variant="bodySmall" style={styles.hint}>Swipe left to skip · up for feed excerpt · right for publisher link</Text>
+      <Text variant="bodySmall" style={styles.hint}>{t('swipeHint')}</Text>
       <View style={styles.actions}>
-        <Button mode="outlined" disabled={busy} accessibilityLabel="Skip this article" onPress={() => onChoose('skip')}>Skip</Button>
-        <Button mode="outlined" disabled={busy} accessibilityLabel="Save publisher feed excerpt" onPress={() => onChoose('excerpt')}>Excerpt</Button>
-        <Button mode="contained" disabled={busy} accessibilityLabel="Save full article link" onPress={() => onChoose('article')}>Save link</Button>
+        <Button mode="outlined" disabled={busy} accessibilityLabel={t('skipA11y')} onPress={() => onChoose('skip')}>{t('skip')}</Button>
+        <Button mode="outlined" disabled={busy} accessibilityLabel={t('excerptA11y')} onPress={() => onChoose('excerpt')}>{t('excerpt')}</Button>
+        <Button mode="contained" disabled={busy} accessibilityLabel={t('saveLinkA11y')} onPress={() => onChoose('article')}>{t('saveLink')}</Button>
       </View>
     </View>
   );
@@ -51,5 +54,5 @@ const styles = StyleSheet.create({
   headline: { fontFamily: 'serif', marginVertical: 18, lineHeight: 37 },
   date: { marginTop: 18 },
   hint: { textAlign: 'center', marginVertical: 16 },
-  actions: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 4 },
 });

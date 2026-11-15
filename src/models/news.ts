@@ -3,6 +3,7 @@ export interface NewsSource {
   name: string;
   feedUrl: string;
   articleHosts: readonly string[];
+  country?: 'Austria' | 'Germany' | 'UK' | 'US' | 'Hungary';
 }
 
 export interface Article {

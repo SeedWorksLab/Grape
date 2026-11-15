@@ -1,5 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { Article, NewsSource } from '../models/news';
+import { validateFeedUrl } from './source-validation';
 
 interface FeedItem {
   title?: unknown;
@@ -59,6 +60,7 @@ export function parseFeed(xml: string, source: NewsSource): Article[] {
 }
 
 export async function fetchFeed(source: NewsSource): Promise<Article[]> {
+  validateFeedUrl(source.feedUrl);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
@@ -67,6 +69,9 @@ export async function fetchFeed(source: NewsSource): Promise<Article[]> {
       headers: { Accept: 'application/rss+xml, application/xml, text/xml' },
     });
     if (!response.ok) throw new Error(`${source.name}: HTTP ${response.status}`);
+    if (response.url && new URL(response.url).hostname !== new URL(source.feedUrl).hostname) {
+      throw new Error('Feed redirected to a different publisher');
+    }
     if (Number(response.headers.get('content-length')) > MAX_FEED_BYTES) throw new Error('Feed too large');
     const xml = await response.text();
     return parseFeed(xml, source);

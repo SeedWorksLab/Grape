@@ -1,4 +1,4 @@
-import { parseFeed } from '../src/services/feed';
+import { fetchFeed, parseFeed } from '../src/services/feed';
 import { SOURCES } from '../src/config/sources';
 
 const sample = `<rss><channel><item><title>First story</title><link>https://www.bbc.com/one</link>
@@ -34,4 +34,32 @@ test('keeps a Standard excerpt as text rather than rendering markup', () => {
   const result = parseFeed(xml, SOURCES.find((source) => source.id === 'standard')!);
   expect(result[0].excerpt).toBe('Die Nachrichten heute');
   expect(result[0].publishedAt).toBeNull();
+});
+
+test('rejects a feed that redirects to a different endpoint host', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = jest.fn().mockResolvedValue({
+    ok: true, url: 'https://unrelated.example/rss',
+    headers: { get: () => null },
+    text: async () => sample,
+  });
+  try {
+    await expect(fetchFeed(SOURCES.find((source) => source.id === 'bbc')!))
+      .rejects.toThrow('Feed redirected');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('rejects an unsafe feed endpoint before contacting it', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = jest.fn();
+  try {
+    await expect(fetchFeed({
+      id: 'unsafe', name: 'Unsafe', feedUrl: 'http://localhost/rss', articleHosts: ['localhost'],
+    })).rejects.toThrow('public HTTPS');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  } finally {
+    globalThis.fetch = original;
+  }
 });

@@ -3,9 +3,11 @@ import { PaperProvider } from 'react-native-paper';
 import { StatusBar } from 'expo-status-bar';
 import { NewsProvider } from '../data/news-context';
 import { useGrapeTheme } from '../theme';
+import { LanguageProvider, useLanguage } from '../localization/language-context';
 
 function AppLayout() {
   const theme = useGrapeTheme();
+  const { t } = useLanguage();
   const dark = theme.dark;
   return (
     <ThemeProvider value={{
@@ -26,8 +28,8 @@ function AppLayout() {
         <StatusBar style={dark ? 'light' : 'dark'} />
         <Stack screenOptions={{ contentStyle: { backgroundColor: theme.colors.background }, headerStyle: { backgroundColor: theme.colors.surface }, headerTintColor: theme.colors.onSurface }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="reader" options={{ title: 'Reading queue' }} />
-          <Stack.Screen name="updates" options={{ title: 'Updates' }} />
+          <Stack.Screen name="reader" options={{ title: t('readerHeader') }} />
+          <Stack.Screen name="updates" options={{ title: t('updatesHeader') }} />
         </Stack>
       </PaperProvider>
     </ThemeProvider>
@@ -35,5 +37,5 @@ function AppLayout() {
 }
 
 export default function RootLayout() {
-  return <NewsProvider><AppLayout /></NewsProvider>;
+  return <LanguageProvider><NewsProvider><AppLayout /></NewsProvider></LanguageProvider>;
 }

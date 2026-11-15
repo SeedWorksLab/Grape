@@ -24,4 +24,24 @@ export const MIGRATIONS = [
       CREATE INDEX IF NOT EXISTS decisions_mode_idx ON decisions(decision, decided_at);
     `,
   },
+  {
+    id: 2,
+    sql: `
+      CREATE TABLE IF NOT EXISTS custom_sources (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        feed_url TEXT NOT NULL UNIQUE,
+        article_host TEXT NOT NULL
+      );
+    `,
+  },
+  {
+    id: 3,
+    sql: `
+      CREATE TABLE IF NOT EXISTS app_preferences (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
+    `,
+  },
 ];

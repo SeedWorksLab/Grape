@@ -1,4 +1,4 @@
-import type { Article, Decision, QueueItem } from '../models/news';
+import type { Article, Decision, NewsSource, QueueItem } from '../models/news';
 import { getDatabase } from './database';
 
 interface ArticleRow {
@@ -25,6 +25,37 @@ export async function setSourceEnabled(id: string, enabled: boolean): Promise<vo
     'INSERT INTO source_preferences (source_id, enabled) VALUES (?, ?) ON CONFLICT(source_id) DO UPDATE SET enabled = excluded.enabled',
     id, enabled ? 1 : 0
   );
+}
+
+export async function getCustomSources(): Promise<NewsSource[]> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<{ id: string; name: string; feed_url: string; article_host: string }>(
+    'SELECT id, name, feed_url, article_host FROM custom_sources ORDER BY name'
+  );
+  return rows.map((row) => ({
+    id: row.id, name: row.name, feedUrl: row.feed_url, articleHosts: [row.article_host],
+  }));
+}
+
+export async function addCustomSource(source: NewsSource): Promise<void> {
+  const db = await getDatabase();
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync(
+      'INSERT INTO custom_sources (id, name, feed_url, article_host) VALUES (?, ?, ?, ?)',
+      source.id, source.name, source.feedUrl, source.articleHosts[0]
+    );
+    await transaction.runAsync(
+      'INSERT INTO source_preferences (source_id, enabled) VALUES (?, 1)', source.id
+    );
+  });
+}
+
+export async function deleteCustomSource(id: string): Promise<void> {
+  const db = await getDatabase();
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    await transaction.runAsync('DELETE FROM custom_sources WHERE id = ?', id);
+    await transaction.runAsync('DELETE FROM source_preferences WHERE source_id = ?', id);
+  });
 }
 
 export async function cacheArticles(articles: Article[]): Promise<void> {

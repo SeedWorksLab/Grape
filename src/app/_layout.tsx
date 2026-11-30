@@ -7,6 +7,7 @@ import { LanguageProvider, useLanguage } from '../localization/language-context'
 import { TodayProvider } from '../data/today-context';
 import { UpdateProvider } from '../data/update-context';
 import { UpdateNotifier } from '../components/update-controls';
+import { CloudProvider } from '../data/cloud-context';
 
 function AppLayout() {
   const theme = useGrapeTheme();
@@ -35,6 +36,7 @@ function AppLayout() {
           <Stack.Screen name="reader" options={{ title: t('readerHeader') }} />
           <Stack.Screen name="updates" options={{ title: t('updatesHeader') }} />
           <Stack.Screen name="settings/today" options={{ title: t('sectionToday') }} />
+          <Stack.Screen name="settings/account" options={{ title: t('seedAccount') }} />
           <Stack.Screen name="settings/following" options={{ title: t('following') }} />
           <Stack.Screen name="settings/sources" options={{ title: t('sectionSources') }} />
           <Stack.Screen name="settings/language" options={{ title: t('sectionLanguage') }} />
@@ -46,5 +48,5 @@ function AppLayout() {
 }
 
 export default function RootLayout() {
-  return <LanguageProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></LanguageProvider>;
+  return <CloudProvider><LanguageProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></LanguageProvider></CloudProvider>;
 }

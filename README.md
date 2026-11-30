@@ -20,9 +20,13 @@ An Android-first news reader from [SeedWorks Lab](https://seedworkslab.de/apps/g
 - Release notes are read from marked published GitHub releases, cached offline,
   and shown only up to the installed version. The update-discovery links can
   still show newer versions; these are not presented as installed changes.
-- Local SQLite stores source choices and queue decisions. No account, tracking, Android cloud backup, or embedded API credentials. There is no export/restore flow yet: device or app-data loss will lose the queue.
+- Local SQLite stores source choices and queue decisions. No account is required.
+  Optional Seed account login and cloud sync can back up preferences, followed
+  topics and the reading queue to the Seed cloud or your own Supabase project.
+  No tracking, Android cloud backup or embedded secret credentials. Without a
+  successful cloud sync, device or app-data loss will lose local-only data.
 - Custom feeds are stored locally and can be removed without removing already saved queue items. Publisher-supplied excerpts remain attributed to the feed; adding a feed does not grant full-text or AI-processing rights.
-- Settings is a SeedWorks-style menu of stacked rows: Today, Following, Sources, App language, Updates & releases and About Grape. Each opens a dedicated page with back navigation. Today contains weather controls; Following manages topics; About includes version/build details and the official release link. Longer explanations are available under Details rather than filling each screen. English, German and Hungarian change only Grape's controls and messages; headlines, feed excerpts and publisher articles are never translated. The language choice is stored locally.
+- Settings opens with a Seed account row, showing your fetched username and profile picture when signed in with sync enabled. Stacked rows open Today, Following, Sources, App language, Updates & releases and About Grape. Today contains weather controls; Following manages topics; About includes version/build details and the official release link. Longer explanations are available under Details rather than filling each screen. English, German and Hungarian change only Grape's controls and messages; headlines, feed excerpts and publisher articles are never translated.
 
 ## Today: weather, headlines and following
 
@@ -66,10 +70,10 @@ An Android-first news reader from [SeedWorks Lab](https://seedworkslab.de/apps/g
 
 ## Run locally
 
-Requires Node.js 22+, JDK 21 and the Android SDK for native builds, and a current Expo toolchain. Set `JAVA_HOME` to the JDK 21 installation before `npm run android`.
+Requires Node.js 22.13+ (including the test suite's built-in SQLite driver), JDK 21 and the Android SDK for native builds, and a current Expo toolchain. Set `JAVA_HOME` to the JDK 21 installation before `npm run android`.
 
 ```sh
-npm install
+npm ci --legacy-peer-deps
 npm run start
 npm run android
 npm run typecheck
@@ -77,6 +81,20 @@ npm test -- --runInBand
 ```
 
 `npm run web` is for interface development only: publisher RSS endpoints may reject browser requests because of CORS. Electron and a hosted web app are planned, not released. The supplied logo and derived icons live in `assets/`.
+
+## Seed account and cloud sync
+
+See [the cloud setup and safety contract](docs/cloud-sync.md). Configure the
+official project's publishable key using `.env.example` in the build environment,
+or enter a custom HTTPS Supabase project and publishable key in Settings → Seed
+account. Only login is available; account creation stays outside Grape.
+
+The backend migration is prepared in the sibling **Supabase** repository:
+`supabase/migrations/20261130120000_grape_sync.sql`. Review and deploy it there,
+and expose `grape` in the hosted project's API schemas. Nothing has been pushed
+or made live. Real Auth/PostgREST and Android/two-device acceptance checks remain
+necessary after deployment; SQL fixtures use disposable PostgreSQL, not a live
+Supabase service.
 
 ## Android update delivery
 

@@ -3,6 +3,7 @@ import { Card, Divider, List, Text } from 'react-native-paper';
 import { Page } from '../../components/page';
 import { useLanguage } from '../../localization/language-context';
 import { UpdateSettings } from '../../components/update-controls';
+import { SeedAccountRow } from '../../components/seed-account';
 
 export default function Settings() {
   const router = useRouter();
@@ -10,6 +11,7 @@ export default function Settings() {
 
   return (
     <Page eyebrow={t('settingsEyebrow')} title={t('settingsTitle')}>
+      <SeedAccountRow />
       <Card mode="contained" testID="settings-preferences-group" style={{ marginBottom: 20 }}>
         <List.Item title={t('sectionToday')}
           titleNumberOfLines={2} descriptionNumberOfLines={3}

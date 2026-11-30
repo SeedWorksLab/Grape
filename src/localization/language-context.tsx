@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getAppLanguage, setAppLanguage } from '../database/preferences';
 import { translate, type AppLanguage, type TranslationKey } from './translations';
+import { subscribeLocalReload } from '../data/local-events';
 
 interface LanguageState {
   language: AppLanguage;
@@ -12,6 +13,9 @@ const LanguageContext = createContext<LanguageState | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<AppLanguage>('en');
+  useEffect(() => subscribeLocalReload(() => {
+    void getAppLanguage().then(setLanguage).catch(() => {});
+  }), []);
   useEffect(() => {
     let active = true;
     getAppLanguage().then((saved) => {

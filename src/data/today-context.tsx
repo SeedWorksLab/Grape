@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { deleteStory, getPreference, getStories, savePreference, saveStory } from '../database/today';
 import type { FollowedStory, WeatherForecast, WeatherSettings } from '../models/today';
 import { cityDate, fetchWeather, isForecast, parseWeatherSettings } from '../services/weather';
+import { subscribeLocalReload } from './local-events';
 
 interface TodayState {
   ready: boolean;
@@ -32,6 +33,13 @@ export function TodayProvider({ children }: { children: ReactNode }) {
   const request = useRef<AbortController | null>(null);
   const changing = useRef(false);
   const lastAttempt = useRef<{ key: string; time: number } | null>(null);
+  useEffect(() => subscribeLocalReload(() => {
+    void Promise.all([getPreference('weather'), getStories()]).then(([saved, followed]) => {
+      setStories(followed);
+      const next = parseWeatherSettings(saved);
+      setWeather((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+    }).catch(() => setStorageError(true));
+  }), []);
 
   useEffect(() => {
     let active = true;

@@ -33,7 +33,7 @@ test('removing a feed keeps articles, decisions and queue untouched', async () =
     'DELETE FROM custom_sources WHERE id = ?',
     'DELETE FROM source_preferences WHERE source_id = ?',
   ]);
-  expect(MIGRATIONS.map((migration) => migration.id)).toEqual([1, 2, 3, 4]);
+  expect(MIGRATIONS.map((migration) => migration.id)).toEqual([1, 2, 3, 4, 5]);
 });
 
 test('loads stored publisher domains for feed article filtering', async () => {

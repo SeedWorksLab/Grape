@@ -1,5 +1,6 @@
 import { todayDe, todayEn, todayHu } from './today';
 import { updatesDe, updatesEn, updatesHu } from './updates';
+import { cloudDe, cloudEn, cloudHu } from './cloud';
 
 export type AppLanguage = 'en' | 'de' | 'hu';
 export const LANGUAGES: readonly AppLanguage[] = ['en', 'de', 'hu'];
@@ -13,6 +14,7 @@ export const LOCALES: Record<AppLanguage, string> = {
 const en = {
   ...todayEn,
   ...updatesEn,
+  ...cloudEn,
   releaseNotes: 'Release notes', refreshNotes: 'Refresh release notes',
   notesOffline: 'Could not refresh. Showing saved notes.',
   notesEmpty: 'No release notes published for this version yet.',
@@ -83,7 +85,7 @@ const en = {
   aboutIntro: 'Your news. A quieter daily edition.',
   aboutBuild: 'Build information', aboutVersion: 'App version',
   aboutBuildNumber: 'Build number', aboutPlatform: 'Platform', aboutIdentifier: 'App identifier',
-  aboutPrivacy: 'Your source choices, followed stories and reading queue stay on this device. Weather is optional and uses only a city you choose. Full articles open at the publisher.',
+  aboutPrivacy: 'Local by default, with optional Seed cloud sync. Weather uses only a city you choose. Full articles open at the publisher.',
   aboutUpdates: 'Updates & release feed',
   countryAustria: 'Austria', countryGermany: 'Germany', countryUK: 'UK',
   countryUS: 'US', countryHungary: 'Hungary',
@@ -104,6 +106,7 @@ type Dictionary = Record<TranslationKey, string>;
 const de: Dictionary = {
   ...todayDe,
   ...updatesDe,
+  ...cloudDe,
   releaseNotes: 'Versionshinweise', refreshNotes: 'Versionshinweise aktualisieren',
   notesOffline: 'Aktualisierung fehlgeschlagen. Gespeicherte Hinweise werden angezeigt.',
   notesEmpty: 'Für diese Version sind noch keine Versionshinweise veröffentlicht.',
@@ -174,7 +177,7 @@ const de: Dictionary = {
   aboutIntro: 'Deine Nachrichten. Deine ruhige tägliche Ausgabe.',
   aboutBuild: 'Build-Informationen', aboutVersion: 'App-Version',
   aboutBuildNumber: 'Build-Nummer', aboutPlatform: 'Plattform', aboutIdentifier: 'App-Kennung',
-  aboutPrivacy: 'Deine Quellenauswahl, verfolgten Geschichten und Merkliste bleiben auf diesem Gerät. Wetter ist optional und nutzt nur einen von dir gewählten Ort. Vollständige Artikel öffnen sich beim Verlag.',
+  aboutPrivacy: 'Standardmäßig lokal, mit optionaler Seed-Cloud-Synchronisierung. Wetter nutzt nur einen von dir gewählten Ort. Vollständige Artikel öffnen sich beim Verlag.',
   aboutUpdates: 'Updates und Releases',
   countryAustria: 'Österreich', countryGermany: 'Deutschland', countryUK: 'Vereinigtes Königreich',
   countryUS: 'USA', countryHungary: 'Ungarn',
@@ -192,6 +195,7 @@ const de: Dictionary = {
 const hu: Dictionary = {
   ...todayHu,
   ...updatesHu,
+  ...cloudHu,
   releaseNotes: 'Kiadási megjegyzések', refreshNotes: 'Kiadási megjegyzések frissítése',
   notesOffline: 'Nem sikerült frissíteni. A mentett megjegyzések láthatók.',
   notesEmpty: 'Ehhez a verzióhoz még nincsenek közzétett kiadási megjegyzések.',
@@ -262,7 +266,7 @@ const hu: Dictionary = {
   aboutIntro: 'A te híreid. Egy nyugodtabb napi válogatás.',
   aboutBuild: 'Verzióadatok', aboutVersion: 'Alkalmazásverzió',
   aboutBuildNumber: 'Buildszám', aboutPlatform: 'Platform', aboutIdentifier: 'Alkalmazásazonosító',
-  aboutPrivacy: 'A forrásválasztásaid, követett történeteid és olvasólistád ezen az eszközön maradnak. Az időjárás opcionális, és csak az általad kiválasztott várost használja. A teljes cikkek a kiadónál nyílnak meg.',
+  aboutPrivacy: 'Alapból helyi adattárolás, opcionális Seed-felhőszinkronnal. Az időjárás csak a választott várost használja. A teljes cikkek a kiadónál nyílnak meg.',
   aboutUpdates: 'Frissítések és kiadások',
   countryAustria: 'Ausztria', countryGermany: 'Németország', countryUK: 'Egyesült Királyság',
   countryUS: 'USA', countryHungary: 'Magyarország',

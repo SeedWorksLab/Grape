@@ -53,4 +53,31 @@ export const MIGRATIONS = [
       );
     `,
   },
+  {
+    id: 5,
+    sql: `
+      CREATE TABLE cloud_state (
+        singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+        owner TEXT NOT NULL,
+        cursor INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE cloud_records (
+        kind TEXT NOT NULL, id TEXT NOT NULL,
+        payload TEXT NOT NULL, revision INTEGER NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+      CREATE TABLE cloud_conflicts (
+        kind TEXT NOT NULL, id TEXT NOT NULL,
+        local_payload TEXT NOT NULL, remote_payload TEXT NOT NULL,
+        remote_revision INTEGER NOT NULL,
+        PRIMARY KEY (kind, id)
+      );
+      CREATE TABLE cloud_conflict_history (
+        sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL, id TEXT NOT NULL,
+        local_payload TEXT NOT NULL, remote_payload TEXT NOT NULL,
+        chosen TEXT NOT NULL, resolved_at TEXT NOT NULL
+      );
+    `,
+  },
 ];

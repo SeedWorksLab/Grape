@@ -8,6 +8,7 @@ import type { Article, Decision, NewsSource, QueueItem } from '../models/news';
 import { fetchFeed } from '../services/feed';
 import { selectedSourceIds } from '../services/news';
 import { createCustomSource, SourceValidationError } from '../services/source-validation';
+import { subscribeLocalReload } from './local-events';
 
 interface NewsState {
   articles: Article[];
@@ -46,6 +47,14 @@ export function NewsProvider({ children }: { children: ReactNode }) {
     setDecidedIds(decisions);
     setQueue(saved);
   }, []);
+  useEffect(() => subscribeLocalReload(() => {
+    void (async () => {
+      const [preferences, custom] = await Promise.all([getEnabledSources(), getCustomSources()]);
+      const available = [...SOURCES, ...custom];
+      setSources(available); setEnabled(preferences);
+      await load(selectedSourceIds(available, preferences));
+    })().catch(() => setError('storage'));
+  }), [load]);
 
   const refreshSources = useCallback(async (available: NewsSource[], selected: string[]) => {
     setRefreshing(true);

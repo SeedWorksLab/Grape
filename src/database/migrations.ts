@@ -44,4 +44,13 @@ export const MIGRATIONS = [
       );
     `,
   },
+  {
+    id: 4,
+    sql: `
+      CREATE TABLE IF NOT EXISTS followed_stories (
+        id TEXT PRIMARY KEY,
+        data TEXT NOT NULL
+      );
+    `,
+  },
 ];

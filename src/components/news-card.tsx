@@ -5,6 +5,7 @@ import type { Article, Decision } from '../models/news';
 import { useGrapeTheme } from '../theme';
 import { useLanguage } from '../localization/language-context';
 import { LOCALES } from '../localization/translations';
+import { FollowArticleButton } from './following';
 
 export function NewsCard({ article, onChoose, busy }: {
   article: Article; onChoose: (decision: Decision) => void; busy: boolean;
@@ -38,6 +39,7 @@ export function NewsCard({ article, onChoose, busy }: {
           </Text>
           <Button accessibilityLabel={t('viewSourceA11y', { name: article.sourceName })}
             onPress={() => void Linking.openURL(article.url)}>{t('viewSource')}</Button>
+          <FollowArticleButton title={article.title} />
         </Card.Content>
       </Card>
       <Text variant="bodySmall" style={styles.hint}>{t('swipeHint')}</Text>

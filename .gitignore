@@ -4,6 +4,7 @@ dist/
 build/
 release/
 android/
+!modules/*/android/
 ios/
 *.log
 .env

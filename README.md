@@ -2,20 +2,67 @@
 
 <img src="assets/grape-logo.jpg" alt="Grape logo" width="160">
 
-An Android-first news reader from [SeedWorks](https://seedworkslab.github.io/apps/grape/). Grape is being built for a quiet morning check-in: choose trusted publishers, catch up on headlines, decide what to keep, then read your queue without noise.
+An Android-first news reader from [SeedWorks Lab](https://seedworkslab.de/apps/grape/). Grape brings a quiet morning check-in to your day: choose trusted publishers, catch up on headlines, follow stories, decide what to keep, then read your queue without noise.
 
-> **Early development.** There is no published APK, desktop build, hosted web app, automatic updater, breaking-news alert, or AI-generated briefing yet. The [Grape page](https://seedworkslab.github.io/apps/grape/) shows GitHub releases when they exist. Never install an APK from an unofficial mirror.
+> **Grape · SeedWorks Lab.** Find official releases on the [Grape page](https://seedworkslab.de/apps/grape/). Desktop and hosted web are planned; automatic installation, verified breaking-news alerts and AI-generated briefings are not available. Never install an APK from an unofficial mirror.
 
-## First slice
+## Features
 
 - An editorial, paper-inspired interface with light and dark Material 3 themes.
 - Choose from a searchable catalog of RSS feeds from Austria, Germany, the UK, the US and Hungary, or add your own HTTPS RSS feed and publisher domain. Built-in sources start off: no publisher is contacted until selected. Adding a custom feed selects and contacts it. Coverage is not a guarantee of completeness or real-time delivery; feeds can change or stop working.
 - Triage headlines into **skip**, **save a short feed excerpt**, or **save the publisher link**. The short text is a publisher-supplied feed description, **not an AI summary**.
 - A locally stored reading queue with source attribution and an external link to the publisher. Full articles remain at the publisher; Grape does not bypass subscriptions or copy their content.
-- An in-app update feed linking to official GitHub releases; it does not install updates automatically.
+- An official GitHub release feed, optional startup update checks and a manual
+  “Check now” action. On Android, “Download & install” uses a system download
+  notification and opens Android’s confirmation screen. No silent installation.
+  The new native flow builds and has automated policy tests; end-to-end device
+  acceptance is still pending.
+- Release notes are read from marked published GitHub releases, cached offline,
+  and shown only up to the installed version. The update-discovery links can
+  still show newer versions; these are not presented as installed changes.
 - Local SQLite stores source choices and queue decisions. No account, tracking, Android cloud backup, or embedded API credentials. There is no export/restore flow yet: device or app-data loss will lose the queue.
 - Custom feeds are stored locally and can be removed without removing already saved queue items. Publisher-supplied excerpts remain attributed to the feed; adding a feed does not grant full-text or AI-processing rights.
-- Settings contains Sources, App language and About Grape (version/build details and official release link). English, German and Hungarian change only Grape's controls and messages; headlines, feed excerpts and publisher articles are never translated. The language choice is stored locally.
+- Settings is a SeedWorks-style menu of stacked rows: Today, Following, Sources, App language, Updates & releases and About Grape. Each opens a dedicated page with back navigation. Today contains weather controls; Following manages topics; About includes version/build details and the official release link. Longer explanations are available under Details rather than filling each screen. English, German and Hungarian change only Grape's controls and messages; headlines, feed excerpts and publisher articles are never translated. The language choice is stored locally.
+
+## Today: weather, headlines and following
+
+- Today leads with unread publisher headlines, prioritizing recent reported
+  publication times and variety across selected publishers. “Why these
+  headlines?” explains the selection; this is not an importance ranking,
+  corroboration or a generated briefing.
+- Settings → Today offers opt-in Open-Meteo weather for a manually selected city
+  or region. Grape never requests device location. Explicit city searches contact
+  Open-Meteo’s geocoding API; selecting a result permits forecasts using that
+  city’s coordinates. Requests also expose your IP address to Open-Meteo;
+  its request logs may be retained for up to 90 days. Turning weather off stops
+  weather requests and cancels in-flight requests.
+- The compact forecast shows 08:00, 12:00 and 16:00 snapshots in the selected
+  city’s timezone, in Celsius, with fetch time and Open-Meteo attribution.
+  Current-day cached forecasts remain visible offline; old-day and other-city
+  forecasts are hidden. Forecasts refresh while the app is active (at most hourly
+  automatically, also on city/date changes); there is no background weather task.
+- Open-Meteo’s free API is **non-commercial only**, with rate limits; forecast
+  data requires CC BY 4.0 attribution. Before any commercial/advertising-supported
+  distribution, review [their current terms](https://open-meteo.com/en/terms)
+  and design an appropriate paid access path. No API secret is embedded.
+- Tap the Following heading on Today, or open Settings → Following, to add,
+  edit or remove topics. The homescreen shows matched coverage only, without
+  topic-management forms or controls. Following a headline from Discover opens
+  the settings form with that headline as a starting point.
+  Edit its core terms, alternative
+  names/phrases and excluded phrases locally. Matching ignores case and accents,
+  respects word boundaries, boosts exact phrases and title matches, and weights
+  uncommon terms. Multiple core terms must overlap (at least two and 60% for
+  longer queries); a deliberate one-term topic matches that term. An alternative
+  phrase may match independently; an exclusion always blocks a match.
+- Following scans only locally cached titles and publisher feed excerpts from
+  enabled RSS sources. It does not fetch extra publishers, translate, download an
+  AI model, generate updates, or verify that reports describe the same event.
+  “Possible related coverage” shows the matching terms and preserves attribution
+  and publisher links. The five most recent matches are shown per story;
+  the count covers all matches in the current cache, not all historical coverage.
+  Existing coverage can match immediately, not only articles published since
+  following. Unfollowing never changes the reading queue.
 
 ## Run locally
 
@@ -31,8 +78,47 @@ npm test -- --runInBand
 
 `npm run web` is for interface development only: publisher RSS endpoints may reject browser requests because of CORS. Electron and a hosted web app are planned, not released. The supplied logo and derived icons live in `assets/`.
 
+## Android update delivery
+
+Startup checks are off by default. Enabling “Check for updates” permits a GitHub
+request at app startup; “Check now” checks explicitly, including ignored versions.
+Only newer stable releases with an APK on the official SeedWorksLab/Grape
+repository are offered. Users can defer or ignore a version. No APK downloads
+until the user selects “Download & install”.
+
+The local `modules/grape-update` Expo module uses Android DownloadManager for
+notification progress. If Android requires permission to install unknown apps,
+Grape opens that setting; return and retry. Before opening the installer, Grape
+requires its exact package ID, a higher Android version code, a version name
+matching the release and the same nonempty set of signing certificates as the
+installed app. Certificate rotation is intentionally not supported. Android
+performs the final APK verification and asks for installation approval.
+Downloads are limited to 300 MiB and ten minutes. Failures do not change the
+database. Android-only installation requires a native build, not Expo Go or web.
+
+Before shipping the installer, verify permission denial/retry, download
+notification and failure behavior, wrong-package/signature/downgrade rejection,
+installer confirmation/cancellation and queue preservation on a connected device.
+Keep a stable **private production signing key**: a shared debug key is not a
+production trust anchor. The module compares against the currently installed
+certificate; it cannot establish trust for the first install.
+
+## Release workflow
+
+Write `release-plans/<version>` and prompt the agent with that path. It implements
+and verifies tasks in order, then writes `release-notes/<version>.md`. Review and
+commit the work before running `npm run release -- <version> --github --agent-notes`.
+The central SeedWorks `seed` CLI must be on PATH. `--github` creates a draft;
+publication remains a user action. See `release-plans/README.md`.
+
+Only an Android APK is configured. Expo's default release build uses the debug
+keystore; review signing before distribution, keep a stable private signing key
+for production upgrades, and never commit that key. The release workflow does not
+install updates or add desktop/hosted builds. Android update installation is
+user-confirmed and still requires the device acceptance checks above.
+
 ## Roadmap and trust boundaries
 
-Next: user-followed stories, multi-source event clustering, freshness indicators and genuinely verified breaking-news updates; opt-in AI summaries with citations and explicit uncertainty; a richer sequential reading mode; an Electron build with signed GitHub Release updates; and a separate GitHub Pages deployment. Neither a feed excerpt nor a single publisher's headline should be presented as independently corroborated fact. AI will need a chosen provider, consent/data policy and rights-aware input before it can ship. Read [PRODUCT.md](PRODUCT.md) for the intended flow and unresolved decisions.
+Next: richer story following, multi-source event clustering, freshness indicators and genuinely verified breaking-news updates; opt-in AI summaries with citations and explicit uncertainty; a richer sequential reading mode; an Electron build with signed GitHub Release updates; and a separate GitHub Pages deployment. Neither a feed excerpt nor a single publisher's headline should be presented as independently corroborated fact. AI will need a chosen provider, consent/data policy and rights-aware input before it can ship. Read [PRODUCT.md](PRODUCT.md) for the intended flow and unresolved decisions.
 
 Licensed under [AGPL-3.0](LICENSE).

@@ -8,6 +8,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "lab.seedworks.grape",
+      "versionCode": 1,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",

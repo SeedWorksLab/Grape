@@ -6,6 +6,7 @@ import { useLanguage } from '../localization/language-context';
 import type { TranslationKey } from '../localization/translations';
 import { SourceValidationError } from '../services/source-validation';
 import type { NewsSource } from '../models/news';
+import { Details } from './details';
 
 export function SettingsSources() {
   const { t } = useLanguage();
@@ -77,7 +78,7 @@ export function SettingsSources() {
 
   return (
     <View>
-      <Text variant="bodyMedium">{t('sourcesIntro')}</Text>
+      <Details><Text variant="bodyMedium">{t('sourcesIntro')}</Text></Details>
       <View style={{ alignItems: 'flex-start', marginTop: 16 }}>
         <Menu visible={menuOpen} onDismiss={() => setMenuOpen(false)}
           anchor={<Button mode="outlined" icon="chevron-down" onPress={() => setMenuOpen(true)}>
@@ -122,7 +123,8 @@ export function SettingsSources() {
           <TextInput mode="outlined" label={t('articleDomain')} value={articleHost}
             onChangeText={setArticleHost} autoCapitalize="none" autoCorrect={false}
             placeholder="example.com" />
-          <Text variant="bodySmall">{t('domainHint')}</Text>
+          <Text variant="bodySmall">{t('customFeedConsent')}</Text>
+          <Details><Text variant="bodySmall">{t('domainHint')}</Text></Details>
           <Button mode="contained" disabled={saving} loading={saving} onPress={() => void add()}>{t('addFeed')}</Button>
         </View>
       ) : null}

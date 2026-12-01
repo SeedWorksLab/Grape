@@ -22,6 +22,18 @@ test.each([
 ])('rejects malformed, preview, mismatched or missing releases (%j)', (payload) => {
   expect(availableUpdate(payload, '1.0.0', null)).toBeNull();
 });
+
+test('selects the normal versioned APK even when the debug asset is listed first', () => {
+  const payload = release();
+  const asset = (name: string) => ({
+    name, browser_download_url: `${url}/releases/download/v1.2.0/${name}`,
+  });
+  payload.assets = [asset('grape-1.2.0-debug.apk'), asset('grape-1.2.0.apk')];
+  expect(availableUpdate(payload, '1.0.0', null)?.apkUrl)
+    .toBe(`${url}/releases/download/v1.2.0/grape-1.2.0.apk`);
+  payload.assets = [asset('grape-1.2.0-debug.apk')];
+  expect(availableUpdate(payload, '1.0.0', null)).toBeNull();
+});
 test.each([
   'https://github.com/SeedWorksLab/Banana/releases/download/v1.2.0/Grape.apk',
   'http://github.com/SeedWorksLab/Grape/releases/download/v1.2.0/Grape.apk',

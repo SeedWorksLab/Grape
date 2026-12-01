@@ -23,7 +23,9 @@ export function availableUpdate(payload: unknown, current: string, ignored: stri
   for (const raw of release.assets) {
     if (!raw || typeof raw !== 'object') continue;
     const asset = raw as Record<string, unknown>;
-    if (typeof asset.name !== 'string' || !/^[a-zA-Z0-9._-]+\.apk$/i.test(asset.name) ||
+    // Keep the historical filename, but never offer Provider debug assets.
+    if (asset.name !== `grape-${version}.apk` && asset.name !== 'Grape.apk') continue;
+    if (typeof asset.name !== 'string' ||
         asset.browser_download_url !== prefix + asset.name) continue;
     return { version, url, apkUrl: prefix + asset.name };
   }

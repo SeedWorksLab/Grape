@@ -29,6 +29,19 @@ development build, the compiled native debug package identity and the explicit
 Expo flag. Expo Go, web, normal Grape APKs and release JavaScript cannot enable it.
 Like standard Expo debug builds, this APK requires the development Metro server.
 
+## Seed release artifacts
+
+The configured `seed release grape` workflow builds both `grape-<version>.apk`
+(normal Grape, flag forced off) and `grape-<version>-debug.apk` (Provider debug,
+flag on, Android debug variant). Seed stages and checksums both artifacts.
+Each APK is preserved under `build/apks/` before the next native regeneration,
+and a successful workflow restores the normal native configuration afterwards.
+If the workflow fails during the debug steps, regenerate with the flag off before
+building normal Grape again. The debug APK still needs a flagged Metro server;
+it is not a standalone production reader. Normal Grape's update selector
+excludes it, regardless of GitHub asset order. Configuring these artifacts does
+not itself authorize running a release, uploading or publishing them.
+
 When switching back, regenerate native configuration with the flag off. Do not
 reuse a flagged native project or Metro bundle for an official build:
 

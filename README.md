@@ -144,7 +144,11 @@ commit the work before running `npm run release -- <version> --github --agent-no
 The central SeedWorks `seed` CLI must be on PATH. `--github` creates a draft;
 publication remains a user action. See `release-plans/README.md`.
 
-Only an Android APK is configured. Expo's default release build uses the debug
+The workflow builds `grape-<version>.apk` plus a separately identified
+`grape-<version>-debug.apk` for Provider debug checks. The debug APK requires
+Metro and is never offered by normal Grape's updater. See
+[Provider debug build details](docs/provider-debug.md).
+Expo's default release build uses the debug
 keystore; review signing before distribution, keep a stable private signing key
 for production upgrades, and never commit that key. The release workflow does not
 install updates or add desktop/hosted builds. Android update installation is

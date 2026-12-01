@@ -33,6 +33,7 @@ android_ndk = "27.1.12297006"
 
 [build.env]
 CI = "1"
+GRAPE_PROVIDER_DEBUG = "0"
 
 [[build.steps]]
 name = "Check TypeScript"
@@ -55,8 +56,37 @@ name = "Build release APK"
 run = ["./gradlew", "assembleRelease", "--no-daemon"]
 cwd = "android"
 
+[[build.steps]]
+name = "Preserve normal APK before generating the debug project"
+run = ["node", "scripts/stage-apk.js", "release"]
+
+[[build.steps]]
+name = "Generate Provider debug Android project"
+run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--clean"]
+env = { GRAPE_PROVIDER_DEBUG = "1" }
+
+[[build.steps]]
+name = "Build Provider debug APK"
+run = ["./gradlew", "assembleDebug", "--no-daemon"]
+cwd = "android"
+env = { GRAPE_PROVIDER_DEBUG = "1", NODE_ENV = "development" }
+
+[[build.steps]]
+name = "Preserve Provider debug APK"
+run = ["node", "scripts/stage-apk.js", "debug"]
+
+[[build.steps]]
+name = "Restore normal native Android configuration"
+run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--clean"]
+
 [[artifacts]]
-path = "android/app/build/outputs/apk/release/app-release.apk"
+path = "build/apks/app-release.apk"
 name = "grape-{version}.apk"
 platform = "Android"
 purpose = "Android APK signed with the Expo debug keystore, for manual sideloading; not an automatic update."
+
+[[artifacts]]
+path = "build/apks/app-debug.apk"
+name = "grape-{version}-debug.apk"
+platform = "Android (Provider debug)"
+purpose = "Experimental Provider debug APK; requires Metro. Not officially endorsed by Grape or SeedWorks Lab; for feature checking only, not regular or daily use."

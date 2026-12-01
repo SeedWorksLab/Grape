@@ -55,7 +55,8 @@ export function TodayProvider({ children }: { children: ReactNode }) {
       if (isForecast(cached)) {
         setForecast(cached);
         const fetched = Date.parse(cached.fetchedAt);
-        if (settings.city?.id === cached.cityId && cached.date === cityDate(settings.city) &&
+        if (cached.periods.every((p) => p.rain !== undefined && p.snowfall !== undefined && p.humidity !== undefined) &&
+            settings.city?.id === cached.cityId && cached.date === cityDate(settings.city) &&
             fetched <= Date.now() && Date.now() - fetched < 60 * 60 * 1000) {
           lastAttempt.current = { key: `${cached.cityId}:${cached.date}`, time: fetched };
         }

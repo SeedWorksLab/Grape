@@ -7,7 +7,7 @@ test('catalog has distinct HTTPS feeds and registered article domains in all fiv
   expect(new Set(SOURCES.map((source) => source.id)).size).toBe(SOURCES.length);
   expect(new Set(SOURCES.map((source) => source.feedUrl)).size).toBe(SOURCES.length);
   expect(new Set(SOURCES.map((source) => source.country))).toEqual(
-    new Set(['Austria', 'Germany', 'UK', 'US', 'Hungary'])
+    new Set(['Austria', 'Germany', 'UK', 'US', 'Hungary', 'International'])
   );
   for (const source of SOURCES) {
     expect(validateFeedUrl(source.feedUrl)).toBe(source.feedUrl);

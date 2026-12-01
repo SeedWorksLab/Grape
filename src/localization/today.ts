@@ -1,6 +1,7 @@
 export const todayEn = {
   sectionToday: 'Today',
   weatherTitle: 'Weather',
+  humidity: 'Humidity',
   weatherConsent: 'Enable Open-Meteo weather',
   weatherPrivacy: 'Off by default. Enabling permits requests to Open-Meteo. Searching sends your typed city; choosing a result sends its coordinates for forecasts. Open-Meteo also sees your IP address and may retain request logs for up to 90 days. Grape never requests device location. Disable to stop weather requests.',
   weatherTerms: 'Open-Meteo terms & privacy ↗',
@@ -31,7 +32,7 @@ export const todayEn = {
   followQuery: 'Core terms or phrase',
   followAliases: 'Alternative names / phrases (comma-separated)',
   followExclude: 'Exclude words / phrases (comma-separated)',
-  followHelp: 'Use specific names and context, e.g. “Vienna rail strike”. Core terms need multiple overlaps; a one-word query matches that word. Each alternative phrase can match on its own. Any excluded phrase blocks a match. Matching ignores case and accents, not language.',
+  followHelp: 'Be specific, e.g. “Vienna rail strike”. Alternatives can match alone; exclusions block matches. Case and accents are ignored, languages are not translated.',
   followAdd: 'Follow story',
   followArticle: 'Follow this story',
   followEdit: 'Edit matching rules',
@@ -48,6 +49,7 @@ export const todayEn = {
 
 type TodayDictionary = Record<keyof typeof todayEn, string>;
 export const todayDe: TodayDictionary = {
+  humidity: 'Luftfeuchtigkeit',
   sectionToday: 'Heute', weatherTitle: 'Wetter', weatherConsent: 'Open-Meteo-Wetter aktivieren',
   weatherPrivacy: 'Standardmäßig aus. Aktivieren erlaubt Anfragen an Open-Meteo. Die Suche sendet den eingegebenen Ort; die Auswahl sendet dessen Koordinaten für Vorhersagen. Open-Meteo sieht auch deine IP-Adresse und kann Anfrageprotokolle bis zu 90 Tage speichern. Grape fragt nie den Gerätestandort ab. Deaktivieren stoppt Wetteranfragen.',
   weatherTerms: 'Open-Meteo: Bedingungen & Datenschutz ↗', weatherCity: 'Stadt oder Region',
@@ -69,7 +71,7 @@ export const todayDe: TodayDictionary = {
   followingIntro: 'Verfolge Themen oder laufende Geschichten. Der Abgleich läuft nur auf diesem Gerät mit Titeln und Feed-Auszügen aktivierter Quellen. Keine KI, Hintergrundmeldungen oder Ereignisprüfung.',
   followName: 'Name der Geschichte', followQuery: 'Kernbegriffe oder Phrase',
   followAliases: 'Alternative Namen / Phrasen (kommagetrennt)', followExclude: 'Ausgeschlossene Wörter / Phrasen (kommagetrennt)',
-  followHelp: 'Nutze konkrete Namen und Kontext, z. B. „Wien Bahn Streik“. Mehrere Kernbegriffe müssen passen; ein Einzelwort sucht dieses Wort. Jede alternative Phrase kann allein passen. Jede ausgeschlossene Phrase sperrt einen Treffer. Großschreibung und Akzente werden ignoriert, Sprachen nicht übersetzt.',
+  followHelp: 'Sei konkret, z. B. „Wien Bahn Streik“. Alternativen können allein passen; Ausschlüsse sperren Treffer. Großschreibung und Akzente werden ignoriert, Sprachen nicht übersetzt.',
   followAdd: 'Geschichte verfolgen', followArticle: 'Diese Geschichte verfolgen',
   followEdit: 'Abgleichregeln bearbeiten',
   followInvalid: 'Name (bis 100 Zeichen) und aussagekräftige Kernbegriffe (bis 200) eingeben. Alternativen und Ausschlüsse: je bis 500 Zeichen.',
@@ -82,6 +84,7 @@ export const todayDe: TodayDictionary = {
 };
 
 export const todayHu: TodayDictionary = {
+  humidity: 'Páratartalom',
   sectionToday: 'Ma', weatherTitle: 'Időjárás', weatherConsent: 'Open-Meteo időjárás engedélyezése',
   weatherPrivacy: 'Alapból kikapcsolva. Az engedélyezés lehetővé teszi az Open-Meteo kéréseket. A keresés elküldi a beírt várost; a kiválasztás a koordinátáit küldi az előrejelzéshez. Az Open-Meteo az IP-címedet is látja, és a kérési naplókat legfeljebb 90 napig tárolhatja. A Grape soha nem kéri az eszköz helyét. A kikapcsolás leállítja az időjáráskéréseket.',
   weatherTerms: 'Open-Meteo feltételek és adatvédelem ↗', weatherCity: 'Város vagy régió',
@@ -103,7 +106,7 @@ export const todayHu: TodayDictionary = {
   followingIntro: 'Kövess témákat vagy kibontakozó történeteket. Az egyeztetés csak ezen az eszközön fut, az engedélyezett források címein és hírfolyamkivonatain. Nincs MI, háttérértesítés vagy eseményellenőrzés.',
   followName: 'Történet neve', followQuery: 'Kulcsszavak vagy kifejezés',
   followAliases: 'Más nevek / kifejezések (vesszővel elválasztva)', followExclude: 'Kizárt szavak / kifejezések (vesszővel elválasztva)',
-  followHelp: 'Használj konkrét neveket és kontextust, pl. „Bécs vasút sztrájk”. Több kulcsszónak kell egyeznie; egyetlen szó esetén az adott szót keressük. Minden alternatív kifejezés önállóan is egyezhet. Bármely kizárt kifejezés blokkolja a találatot. Az egyeztetés nem érzékeny az ékezetekre és kisbetűkre, de nem fordít nyelvek között.',
+  followHelp: 'Légy pontos, pl. „Bécs vasút sztrájk”. Az alternatívák önállóan egyezhetnek; a kizárások blokkolják a találatot. Az ékezetek és kisbetűk nem számítanak, fordítás nincs.',
   followAdd: 'Történet követése', followArticle: 'Történet követése',
   followEdit: 'Egyeztetési szabályok szerkesztése',
   followInvalid: 'Adj nevet (legfeljebb 100 karakter) és érdemi kulcsszavakat (legfeljebb 200). Alternatívák és kizárások: egyenként legfeljebb 500 karakter.',

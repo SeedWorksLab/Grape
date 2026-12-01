@@ -1,0 +1,10 @@
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+import { applicationId } from 'expo-application';
+
+// Neither a runtime setting nor an ordinary development build enables this.
+// Check the installed identity too, so a flagged Metro server cannot enable the
+// feature in the normal Grape APK.
+export const PROVIDER_DEBUG = __DEV__ && Platform.OS === 'android' &&
+  Constants.expoConfig?.extra?.providerDebug === true &&
+  applicationId === 'lab.seedworks.grape.providerdebug';

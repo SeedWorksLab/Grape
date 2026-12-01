@@ -7,6 +7,8 @@ const object = (value: unknown): Record<string, unknown> => {
 };
 const coordinate = (value: unknown, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= max;
+const amount = (value: unknown, max: number): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
 
 export function isCity(value: unknown): value is WeatherCity {
   try {
@@ -74,20 +76,30 @@ export function parseForecast(value: unknown, city: WeatherCity, now = new Date(
   const data = object(value);
   const hourly = object(data.hourly);
   const date = cityDate(city, now);
-  if (!Array.isArray(hourly.time) || !Array.isArray(hourly.temperature_2m) || !Array.isArray(hourly.weather_code)) {
+  if (!Array.isArray(hourly.time) || !Array.isArray(hourly.temperature_2m) || !Array.isArray(hourly.weather_code) ||
+      !Array.isArray(hourly.rain) || !Array.isArray(hourly.snowfall) || !Array.isArray(hourly.relative_humidity_2m)) {
     throw new Error('Invalid forecast');
   }
   const temperatures = hourly.temperature_2m;
   const codes = hourly.weather_code;
+  const rains = hourly.rain;
+  const snowfalls = hourly.snowfall;
+  const humidities = hourly.relative_humidity_2m;
   const periods = [8, 12, 16].map((hour) => {
     const index = (hourly.time as unknown[]).indexOf(`${date}T${String(hour).padStart(2, '0')}:00`);
     const temperature: unknown = temperatures[index];
     const code: unknown = codes[index];
+    const rain: unknown = rains[index];
+    const snowfall: unknown = snowfalls[index];
+    const humidity: unknown = humidities[index];
     if (index < 0 || typeof temperature !== 'number' || !Number.isFinite(temperature) ||
         temperature < -100 || temperature > 70 || typeof code !== 'number' || !Number.isInteger(code) || code < 0 || code > 99) {
       throw new Error('Incomplete forecast');
     }
-    return { hour, temperature, code };
+    if (!amount(rain, 1000) || !amount(snowfall, 1000) || !amount(humidity, 100)) {
+      throw new Error('Incomplete forecast');
+    }
+    return { hour, temperature, code, rain, snowfall, humidity };
   });
   return { cityId: city.id, date, fetchedAt: now.toISOString(), periods };
 }
@@ -96,7 +108,7 @@ export async function fetchWeather(settings: WeatherSettings, signal: AbortSigna
   if (!settings.enabled || !settings.city) throw new Error('Weather not enabled');
   const city = settings.city;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}&longitude=${city.longitude}` +
-    `&hourly=temperature_2m,weather_code&temperature_unit=celsius&timezone=${encodeURIComponent(city.timezone)}&forecast_days=1`;
+    `&hourly=temperature_2m,weather_code,rain,snowfall,relative_humidity_2m&temperature_unit=celsius&precipitation_unit=mm&timezone=${encodeURIComponent(city.timezone)}&forecast_days=1`;
   return parseForecast(await request(url, signal), city);
 }
 
@@ -109,7 +121,10 @@ export function isForecast(value: unknown): value is WeatherForecast {
       forecast.periods.length === 3 && forecast.periods.every((p, i) => {
         const period = object(p);
         return period.hour === [8, 12, 16][i] && coordinate(period.temperature, 100) &&
-          typeof period.code === 'number' && Number.isInteger(period.code) && period.code >= 0 && period.code <= 99;
+          typeof period.code === 'number' && Number.isInteger(period.code) && period.code >= 0 && period.code <= 99 &&
+          (period.rain === undefined || amount(period.rain, 1000)) &&
+          (period.snowfall === undefined || amount(period.snowfall, 1000)) &&
+          (period.humidity === undefined || amount(period.humidity, 100));
       });
   } catch { return false; }
 }

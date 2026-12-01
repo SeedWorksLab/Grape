@@ -8,11 +8,13 @@ import { TodayProvider } from '../data/today-context';
 import { UpdateProvider } from '../data/update-context';
 import { UpdateNotifier } from '../components/update-controls';
 import { CloudProvider } from '../data/cloud-context';
+import { OnboardingProvider, useOnboarding } from '../data/onboarding-context';
 
 function AppLayout() {
   const theme = useGrapeTheme();
   const { t } = useLanguage();
   const dark = theme.dark;
+  const { stage } = useOnboarding();
   return (
     <ThemeProvider value={{
       dark,
@@ -30,9 +32,11 @@ function AppLayout() {
     }}>
       <PaperProvider theme={theme}>
         <StatusBar style={dark ? 'light' : 'dark'} />
-        <UpdateNotifier />
+        {stage === 'done' ? <UpdateNotifier /> : null}
         <Stack screenOptions={{ contentStyle: { backgroundColor: theme.colors.background }, headerStyle: { backgroundColor: theme.colors.surface }, headerTintColor: theme.colors.onSurface }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="tutorial" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="reader" options={{ title: t('readerHeader') }} />
           <Stack.Screen name="updates" options={{ title: t('updatesHeader') }} />
           <Stack.Screen name="settings/today" options={{ title: t('sectionToday') }} />
@@ -48,5 +52,5 @@ function AppLayout() {
 }
 
 export default function RootLayout() {
-  return <CloudProvider><LanguageProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></LanguageProvider></CloudProvider>;
+  return <CloudProvider><LanguageProvider><OnboardingProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></OnboardingProvider></LanguageProvider></CloudProvider>;
 }

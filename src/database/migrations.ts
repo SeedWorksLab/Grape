@@ -80,4 +80,14 @@ export const MIGRATIONS = [
       );
     `,
   },
+  {
+    id: 6,
+    sql: `
+      CREATE TABLE article_bodies (
+        article_id TEXT PRIMARY KEY,
+        body TEXT NOT NULL,
+        FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+      );
+    `,
+  },
 ];

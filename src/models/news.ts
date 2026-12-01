@@ -3,7 +3,7 @@ export interface NewsSource {
   name: string;
   feedUrl: string;
   articleHosts: readonly string[];
-  country?: 'Austria' | 'Germany' | 'UK' | 'US' | 'Hungary';
+  country?: 'Austria' | 'Germany' | 'UK' | 'US' | 'Hungary' | 'International';
 }
 
 export interface Article {
@@ -14,6 +14,13 @@ export interface Article {
   excerpt: string;
   url: string;
   publishedAt: string | null;
+  body?: ArticleBody;
+}
+
+export interface ArticleBody {
+  author: string;
+  paragraphs: string[];
+  links: { label: string; url: string }[];
 }
 
 export type QueueMode = 'excerpt' | 'article';

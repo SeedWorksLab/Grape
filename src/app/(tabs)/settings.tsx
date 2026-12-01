@@ -42,6 +42,12 @@ export default function Settings() {
           accessibilityRole="button" accessibilityLabel={t('sectionLanguage')} testID="settings-language" />
       </Card>
       <Card mode="contained" testID="settings-information-group">
+        <List.Item title={t('tutorial')}
+          left={(props) => <List.Icon {...props} icon="gesture-swipe" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push('/tutorial')}
+          accessibilityRole="button" accessibilityLabel={t('tutorial')} testID="settings-tutorial" />
+        <Divider />
         <UpdateSettings />
         <List.Item title={t('aboutUpdates')}
           titleNumberOfLines={2} descriptionNumberOfLines={3}

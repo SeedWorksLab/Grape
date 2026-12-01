@@ -7,6 +7,7 @@ const data = {
   hourly: {
     time: ['2026-11-30T08:00', '2026-11-30T12:00', '2026-11-30T16:00'],
     temperature_2m: [2.5, 7, 4], weather_code: [0, 3, 61],
+    rain: [0, 0.4, 2], snowfall: [0, 0, 0.5], relative_humidity_2m: [60, 70, 80],
   },
 };
 const originalFetch = globalThis.fetch;
@@ -32,6 +33,7 @@ test('chooses three forecast snapshots in city local time, not device local time
   const result = parseForecast(data, city, now);
   expect(result.periods.map((p) => p.hour)).toEqual([8, 12, 16]);
   expect(result.periods.map((p) => p.temperature)).toEqual([2.5, 7, 4]);
+  expect(result.periods.map((p) => [p.rain, p.snowfall, p.humidity])).toEqual([[0, 0, 60], [0.4, 0, 70], [2, 0.5, 80]]);
   expect(isForecast(result)).toBe(true);
   expect(cityDate(city, new Date('2026-11-30T23:30:00Z'))).toBe('2026-12-01');
 });
@@ -73,7 +75,24 @@ test('city selection requests only the configured forecast endpoint with explici
     expect(url).toContain('latitude=48.2&longitude=16.3');
     expect(url).toContain('timezone=Europe%2FVienna');
     expect(url).toContain('temperature_unit=celsius');
+    expect(url).toContain('rain,snowfall,relative_humidity_2m');
+    expect(url).toContain('precipitation_unit=mm');
   } finally { jest.useRealTimers(); }
+});
+
+test.each(['rain', 'snowfall', 'relative_humidity_2m'])('rejects missing or invalid %s measurements', (field) => {
+  for (const values of [undefined, [null, 0, 0], [-1, 0, 0], [Infinity, 0, 0], [1001, 0, 0]]) {
+    expect(() => parseForecast({ hourly: { ...data.hourly, [field]: values } }, city, now)).toThrow();
+  }
+});
+
+test('keeps legacy offline forecasts readable without inventing new measurements', () => {
+  const forecast = parseForecast(data, city, now);
+  const legacy = { ...forecast, periods: forecast.periods.map(({ hour, temperature, code }) => ({ hour, temperature, code })) };
+  expect(isForecast(legacy)).toBe(true);
+  expect(isForecast({ ...forecast, periods: forecast.periods.map((p) => ({ ...p, humidity: 101 })) })).toBe(false);
+  expect(isForecast({ ...forecast, periods: forecast.periods.map((p) => ({ ...p, rain: null })) })).toBe(false);
+  expect(isForecast({ ...forecast, periods: forecast.periods.map((p) => ({ ...p, snowfall: -1 })) })).toBe(false);
 });
 
 test('cancels an in-flight request and clears its timeout when consent is withdrawn', async () => {

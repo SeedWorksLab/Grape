@@ -1,6 +1,8 @@
 import { todayDe, todayEn, todayHu } from './today';
 import { updatesDe, updatesEn, updatesHu } from './updates';
 import { cloudDe, cloudEn, cloudHu } from './cloud';
+import { readerDe, readerEn, readerHu } from './reader';
+import { onboardingDe, onboardingEn, onboardingHu } from './onboarding';
 
 export type AppLanguage = 'en' | 'de' | 'hu';
 export const LANGUAGES: readonly AppLanguage[] = ['en', 'de', 'hu'];
@@ -12,6 +14,8 @@ export const LOCALES: Record<AppLanguage, string> = {
 };
 
 const en = {
+  ...onboardingEn,
+  ...readerEn,
   ...todayEn,
   ...updatesEn,
   ...cloudEn,
@@ -89,6 +93,7 @@ const en = {
   aboutUpdates: 'Updates & release feed',
   countryAustria: 'Austria', countryGermany: 'Germany', countryUK: 'UK',
   countryUS: 'US', countryHungary: 'Hungary',
+  countryInternational: 'International',
   updatesEyebrow: 'Grape · SeedWorks Lab', updatesTitle: 'Updates & releases.',
   updatesIntro: 'Releases are checked against the official Grape GitHub repository. Automatic installation is not available yet.',
   updatesFailed: 'Could not reach GitHub. Your saved news is unaffected.',
@@ -104,6 +109,8 @@ export type TranslationKey = keyof typeof en;
 type Dictionary = Record<TranslationKey, string>;
 
 const de: Dictionary = {
+  ...onboardingDe,
+  ...readerDe,
   ...todayDe,
   ...updatesDe,
   ...cloudDe,
@@ -181,6 +188,7 @@ const de: Dictionary = {
   aboutUpdates: 'Updates und Releases',
   countryAustria: 'Österreich', countryGermany: 'Deutschland', countryUK: 'Vereinigtes Königreich',
   countryUS: 'USA', countryHungary: 'Ungarn',
+  countryInternational: 'International',
   updatesEyebrow: 'Grape · SeedWorks Lab', updatesTitle: 'Updates und Releases.',
   updatesIntro: 'Releases werden über das offizielle Grape-Repository auf GitHub geprüft. Eine automatische Installation ist noch nicht verfügbar.',
   updatesFailed: 'GitHub ist nicht erreichbar. Deine gespeicherten Nachrichten sind nicht betroffen.',
@@ -193,6 +201,8 @@ const de: Dictionary = {
 };
 
 const hu: Dictionary = {
+  ...onboardingHu,
+  ...readerHu,
   ...todayHu,
   ...updatesHu,
   ...cloudHu,
@@ -270,6 +280,7 @@ const hu: Dictionary = {
   aboutUpdates: 'Frissítések és kiadások',
   countryAustria: 'Ausztria', countryGermany: 'Németország', countryUK: 'Egyesült Királyság',
   countryUS: 'USA', countryHungary: 'Magyarország',
+  countryInternational: 'Nemzetközi',
   updatesEyebrow: 'Grape · SeedWorks Lab', updatesTitle: 'Frissítések és kiadások.',
   updatesIntro: 'A kiadásokat a Grape hivatalos GitHub-tárából ellenőrizzük. Automatikus telepítés még nem érhető el.',
   updatesFailed: 'A GitHub nem érhető el. A mentett híreidet ez nem érinti.',

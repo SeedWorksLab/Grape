@@ -46,7 +46,7 @@ test('updates only language preference in an additive transaction, never the que
   expect(mockRun).toHaveBeenCalledTimes(1);
   expect(mockRun.mock.calls[0][0]).toContain('INSERT INTO app_preferences');
   expect(mockRun.mock.calls[0][1]).toBe('de');
-  expect(MIGRATIONS.map((migration) => migration.id)).toEqual([1, 2, 3, 4, 5]);
+  expect(MIGRATIONS.map((migration) => migration.id)).toEqual([1, 2, 3, 4, 5, 6]);
   expect(MIGRATIONS[2].sql).toContain('CREATE TABLE IF NOT EXISTS app_preferences');
   expect(MIGRATIONS[2].sql).not.toMatch(/DROP|DELETE/i);
 });

@@ -53,8 +53,9 @@ test.each(LANGUAGES)('settings is a localized stacked menu with independent dest
     ['language', 'sectionLanguage', '/settings/language'],
     ['updates', 'aboutUpdates', '/updates'],
     ['about', 'sectionAbout', '/settings/about'],
+    ['tutorial', 'tutorial', '/tutorial'],
   ];
-  expect(elements(tree).filter((element) => typeof element.props.onPress === 'function')).toHaveLength(6);
+  expect(elements(tree).filter((element) => typeof element.props.onPress === 'function')).toHaveLength(7);
   for (const [id, key, route] of routes) {
     const row = byTestId(tree, `settings-${id}`);
     expect(row.props.title).toBe(translate(language, key));
@@ -69,7 +70,7 @@ test.each(LANGUAGES)('settings is a localized stacked menu with independent dest
   const preferences = byTestId(tree, 'settings-preferences-group');
   expect(elements(preferences).filter((element) => element.props.onPress)).toHaveLength(4);
   const information = byTestId(tree, 'settings-information-group');
-  expect(elements(information).filter((element) => element.props.onPress)).toHaveLength(2);
+  expect(elements(information).filter((element) => element.props.onPress)).toHaveLength(3);
   expect(elements(tree).some((element) => element.type === WeatherSettingsPanel || element.type === SettingsSources)).toBe(false);
 });
 

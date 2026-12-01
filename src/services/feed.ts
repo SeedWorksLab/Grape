@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { Article, NewsSource } from '../models/news';
 import { validateFeedUrl } from './source-validation';
+import { parseArticleBody } from './reader';
 
 interface FeedItem {
   title?: unknown;
@@ -8,6 +9,8 @@ interface FeedItem {
   description?: unknown;
   pubDate?: unknown;
   guid?: unknown;
+  'content:encoded'?: unknown;
+  'dc:creator'?: unknown;
 }
 
 const MAX_FEED_BYTES = 1_000_000;
@@ -47,6 +50,7 @@ export function parseFeed(xml: string, source: NewsSource): Article[] {
     if (!url || !title || seen.has(url)) return [];
     seen.add(url);
     const timestamp = Date.parse(text(item.pubDate));
+    const body = parseArticleBody(text(item['content:encoded']), clean(item['dc:creator']), source, url);
     return [{
       id: `${source.id}:${url}`,
       sourceId: source.id,
@@ -55,6 +59,7 @@ export function parseFeed(xml: string, source: NewsSource): Article[] {
       excerpt: clean(item.description),
       url,
       publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null,
+      ...(body ? { body } : {}),
     }];
   });
 }

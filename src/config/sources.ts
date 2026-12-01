@@ -2,6 +2,10 @@ import type { NewsSource } from '../models/news';
 
 export const SOURCES: NewsSource[] = [
   {
+    id: 'globalvoices', name: 'Global Voices', country: 'International',
+    feedUrl: 'https://globalvoices.org/feed/', articleHosts: ['globalvoices.org'],
+  },
+  {
     id: 'standard', name: 'Der Standard', country: 'Austria',
     feedUrl: 'https://www.derstandard.at/rss', articleHosts: ['derstandard.at'],
   },

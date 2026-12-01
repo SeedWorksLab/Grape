@@ -8,7 +8,8 @@ export function Page({ eyebrow, title, children }: {
 }) {
   const theme = useGrapeTheme();
   return (
-    <ScrollView style={{ backgroundColor: theme.colors.background }} contentContainerStyle={styles.content}>
+    <ScrollView style={{ backgroundColor: theme.colors.background }} contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled" automaticallyAdjustContentInsets={false}>
       <Text variant="labelLarge" style={{ color: theme.colors.primary, letterSpacing: 2 }}>{eyebrow.toUpperCase()}</Text>
       <Text variant="headlineLarge" style={{ color: theme.colors.onBackground, fontFamily: 'serif', marginTop: 8 }}>{title}</Text>
       <View style={[styles.rule, { backgroundColor: theme.colors.outline }]} />
@@ -18,6 +19,6 @@ export function Page({ eyebrow, title, children }: {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 22, paddingTop: 30, paddingBottom: 80, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { paddingHorizontal: 22, paddingTop: 36, paddingBottom: 80, maxWidth: 720, width: '100%', alignSelf: 'center' },
   rule: { height: 1, marginVertical: 22 },
 });

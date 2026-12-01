@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { Button, Card, List, Switch, Text, TextInput } from 'react-native-paper';
+import { Button, Card, Icon, IconButton, List, Switch, Text, TextInput } from 'react-native-paper';
 import { useToday } from '../data/today-context';
 import { useLanguage } from '../localization/language-context';
 import { LOCALES } from '../localization/translations';
@@ -55,6 +55,8 @@ export function WeatherSettingsPanel() {
     <Text variant="bodySmall">{t('weatherConsentShort')}</Text>
     <Details>
       <Text>{t('weatherPrivacy')}</Text>
+      <Button onPress={() => void Linking.openURL('https://open-meteo.com/')}>{t('weatherAttribution')}</Button>
+      <Button onPress={() => void Linking.openURL('https://creativecommons.org/licenses/by/4.0/')}>CC BY 4.0 ↗</Button>
       <Button onPress={() => void Linking.openURL('https://open-meteo.com/en/terms')}>{t('weatherTerms')}</Button>
     </Details>
     <List.Item title={t('weatherConsent')} titleNumberOfLines={2}
@@ -88,28 +90,50 @@ export function WeatherWidget() {
   const { weather, forecast, weatherError, weatherBusy, refreshWeather } = useToday();
   const { t, language } = useLanguage();
   if (!weather.enabled) return null;
-  return <Card mode="outlined" style={{ marginBottom: 24 }}>
-    <Card.Content style={{ gap: 10 }}>
-      <Text variant="titleMedium">{weather.city?.name ?? t('weatherTitle')}</Text>
+  const number = (value: number | undefined) => value === undefined ? '—' :
+    value.toLocaleString(LOCALES[language], { maximumFractionDigits: 1 });
+  return <Card mode="outlined" style={{ marginBottom: 16 }}>
+    <Card.Content style={{ gap: 4, paddingVertical: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text variant="titleSmall" numberOfLines={1} style={{ flex: 1 }}>{weather.city?.name ?? t('weatherTitle')}</Text>
+        <IconButton icon="refresh" size={20} mode="contained-tonal"
+          accessibilityLabel={t('weatherRefresh')} loading={weatherBusy}
+          disabled={!weather.city || weatherBusy} onPress={refreshWeather} style={{ margin: 0 }} />
+      </View>
       {!weather.city ? <Text>{t('weatherSetup')}</Text> : <>
         {forecast ? <>
-          <Text variant="labelMedium">{forecast.date}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
-            {forecast.periods.map((period, i) => <View key={period.hour} style={{ gap: 4 }}>
-              <Text variant="labelLarge">{t((['morning', 'midday', 'afternoon'] as const)[i])}</Text>
-              <Text variant="headlineSmall">{Math.round(period.temperature)}°C</Text>
-              <Text>{t(weatherKind(period.code))}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {forecast.periods.map((period) => <View key={period.hour} style={{ flexGrow: 1, minWidth: 76, gap: 2 }}>
               <Text variant="labelSmall">{String(period.hour).padStart(2, '0')}:00</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                accessible accessibilityLabel={`${t(weatherKind(period.code))}, ${Math.round(period.temperature)}°C`}>
+                <Icon size={18} source={{
+                  clear: 'weather-sunny', cloud: 'weather-cloudy', fog: 'weather-fog',
+                  rain: 'weather-rainy', snow: 'weather-snowy', storm: 'weather-lightning-rainy',
+                }[weatherKind(period.code)]} />
+                <Text variant="titleLarge">{Math.round(period.temperature)}°C</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                accessible accessibilityLabel={`${t('rain')}: ${number(period.rain)} mm`}>
+                <Icon source="weather-rainy" size={14} />
+                <Text variant="bodySmall">{number(period.rain)} mm</Text>
+              </View>
+              {(period.snowfall !== undefined && period.snowfall > 0) || weatherKind(period.code) === 'snow' ?
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                  accessible accessibilityLabel={`${t('snow')}: ${number(period.snowfall)} cm`}>
+                  <Icon source="weather-snowy" size={14} />
+                  <Text variant="bodySmall">{number(period.snowfall)} cm</Text>
+                </View> : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                accessible accessibilityLabel={`${t('humidity')}: ${number(period.humidity)}%`}>
+                <Icon source="water-percent" size={14} />
+                <Text variant="bodySmall">{number(period.humidity)}%</Text>
+              </View>
             </View>)}
           </View>
-          <Text variant="bodySmall">{t('weatherUpdated', {
-            time: new Date(forecast.fetchedAt).toLocaleString(LOCALES[language], { timeZone: weather.city.timezone }),
-          })}</Text>
         </> : <Text>{t('weatherEmpty')}</Text>}
         {weatherError ? <Text accessibilityRole="alert">{t(forecast ? 'weatherStale' : 'weatherError')}</Text> : null}
-        <Button loading={weatherBusy} disabled={weatherBusy} onPress={refreshWeather}>{t('weatherRefresh')}</Button>
       </>}
-      <Button onPress={() => void Linking.openURL('https://open-meteo.com/')}>{t('weatherAttribution')}</Button>
     </Card.Content>
   </Card>;
 }

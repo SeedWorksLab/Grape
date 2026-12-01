@@ -1,0 +1,69 @@
+Weather should be more compact, and show rain/snow - No need to show provider, the refresh should have a small circle icon at the top right of the widget, not a big button. Less text, much more compact, only showing what needs to be there - temperature, rain, humidity.
+
+Status (2026-11-30): Blocked before implementation; no tasks marked complete.
+- Read `PRODUCT.md`, `README.md`, `release-plans/README.md` and `../Dev/RELEASING.md`.
+- `git status --short`: only this untracked release plan was present before work.
+- `adb devices -l`: returned an empty device list. Required separate Android verification is unavailable. Per the release-plan contract, stop rather than proceed to later tasks or claim device acceptance.
+- Resume with a connected Android device/emulator, without wiping or clearing existing app/emulator data. Verify the compact layout, accessible refresh action, rain/snow and humidity, loading/error states and offline forecast behavior before starting task 2.
+- Preserve required Open-Meteo/CC BY attribution in an inspectable location when removing it from the widget.
+
+Progress (2026-11-30, resumed after emulator startup):
+- Task 1 implemented, but NOT acceptance-complete: compact three-period layout; small circular top-right refresh with accessible label/busy state; rain (mm), snowfall (cm when applicable), relative humidity and condition icons. Removed date/fetch-time/provider text from the widget; provider and CC BY attribution remain under Settings → Today → Details.
+- Forecast requests explicitly include rain, snowfall and relative humidity. Validate new measurements before caching; legacy cached forecasts remain readable with missing measurements shown as unavailable, and do not delay a fresh request for the new fields.
+- Added parsing/cache and widget regression tests. Updated README weather documentation.
+- `npm run typecheck`: PASS.
+- `npm run lint`: PASS.
+- `npm test -- --runInBand`: first run failed because the new widget test mock referenced a hoisted import; corrected the mock. Rerun PASS: 24 suites, 138 tests.
+- `npx expo export --platform web`: PASS (does not establish browser feed access or Android acceptance).
+- `git diff --check`: PASS.
+- `adb devices -l`: `emulator-5554` connected (`sdk_gphone16k_x86_64`, reported by user as Pixel 6a).
+- `env JAVA_HOME=/usr/lib/jvm/java-21-openjdk npx expo run:android --no-bundler --device emulator-5554`: Expo failed to resolve that device name. Used the direct native build/install path instead.
+- In `android/`, `env JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=/home/4urelius/Android/Sdk ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64`: PASS.
+- `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`: PASS, without uninstalling or erasing data.
+- `npx expo start --localhost --port 8081`: occupied port; did not interrupt its existing process. Started `npx expo start --localhost --port 8082` instead; `adb reverse tcp:8081 tcp:8082` routes this emulator's debug bundle request to Grape's Metro. Also configured `adb reverse tcp:8082 tcp:8082`.
+- `curl --fail --output /tmp/opencode/grape-android.bundle 'http://localhost:8082/node_modules/expo-router/entry.bundle?platform=android&dev=true&minify=false'`: PASS.
+- `adb shell am start -n lab.seedworks.grape/.MainActivity`: launched. `adb shell uiautomator dump /sdcard/grape-window.xml` and inspection of the dump showed “Unable to open local news storage. Please restart Grape.” and “Today preferences could not be loaded or saved. Your reading queue is unaffected.” Restarting only Grape with `adb shell am force-stop lab.seedworks.grape` followed by the same launch reproduced these errors; update preferences also report a save failure.
+- BLOCKER: emulator storage initialization/preferences failure prevents configuring weather and accepting its native layout, refresh and offline behavior. Stopped before task 2, per the contract. No app/emulator data cleared. Task 1 remains awaiting successful Android acceptance and diagnosis of the storage failure.
+
+Progress (2026-11-30, storage diagnosis and native acceptance):
+- Resolved the storage blocker without clearing data. Temporary local diagnostics identified `libexpo-sqlite.so` missing for x86_64; the installed Expo SQLite prebuilt AAR contains ARM64 only. Removed diagnostic logging after diagnosis. Added `expo.autolinking.android.buildFromSource: ["expo-sqlite"]` in `package.json`, plus a regression test.
+- In `android/`, `env JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=/home/4urelius/Android/Sdk NODE_ENV=development ./gradlew :app:assembleDebug -PreactNativeArchitectures=x86_64`: PASS. `unzip -l android/app/build/outputs/apk/debug/app-debug.apk 'lib/*/*sqlite*'` confirms `lib/x86_64/libexpo-sqlite.so` is packaged.
+- `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` and `adb shell am start -n lab.seedworks.grape/.MainActivity`: PASS. Storage errors are gone; preferences save and reload successfully.
+- Started Grape Metro with `npx expo start --localhost --port 8082`. Used Android UI automation (local helper `/tmp/opencode/grape-ui.py`, invoking `adb shell uiautomator dump /sdcard/grape-window.xml` and taps) to enable weather, explicitly search/select Vienna, and inspect Today.
+- Native acceptance PASS: compact three-column layout, top-right refresh icon, localized accessible labels for temperature/condition, rain and humidity. Screenshot inspected: `/tmp/opencode/grape-weather-online.png`. Live Vienna forecast showed temperatures 0/1/0°C, 0 mm rain and 79/70/70% humidity; no invented snow measurement was displayed. Snow/mixed-precipitation rendering and invalid measurements are covered by automated tests, not claimed as live snowy-device observations.
+- Offline native check: `adb shell cmd connectivity airplane-mode enable`, tapped Refresh weather, verified all cached readings remain and “Saved forecast; could not refresh.” appears. Screenshot inspected: `/tmp/opencode/grape-weather-offline.png`. Restored networking with `adb shell cmd connectivity airplane-mode disable`.
+- Explicitly changed city through Settings to Longyearbyen; native Today replaced Vienna with the new city's forecast (no cross-city stale readings), confirming recovery after networking was restored.
+- `npm test -- --runInBand`: PASS, 25 suites / 139 tests. `npm run typecheck`, `npm run lint` and `git diff --check`: PASS. Prior web export passed; source-build configuration changes only native linking.
+- Task 1 COMPLETE. Task 2 is next; its unresolved full-text authorization/access decision must be settled before implementation.
+
+Articles should actually be pulled from the sources. In this version, only links to it are there. This isnt okay, users need to be able to read the articles from within Grape, and without ads, distractions, just a very clean reader experience
+
+Status: Awaiting clarification after task 1 acceptance. Confirm authorized full-text sources/content permissions and behavior for sources without full-text rights. `PRODUCT.md` and repository instructions prohibit paywall bypass and unauthorized full-text copying; RSS availability alone does not grant these rights. The requested “Provider debug mode” cannot override these repository trust boundaries. No scraping/bypass switch has been implemented.
+- Clarification requested: implement an authorized/licensed reader with publisher-link fallbacks, or provide publisher-specific permissions/access methods. User replied that they authorize changing repository rules as the repository owner. This does not identify publisher permissions or an authorized full-text access method, and conflicts with the trust-boundary instructions governing this implementation. Task remains blocked; later tasks have not been started out of order.
+
+Progress (2026-11-30 to 2026-12-01, authorized-reader scope agreed):
+- User approved continuing with authorized publishers and publisher-link fallbacks. Implemented the first adapter for Global Voices; no paywall bypass or debug-mode scraping switch.
+- Reviewed the publisher's explicit CC BY 3.0 text republication policy at `https://globalvoices.org/about/global-voices-attribution-policy/` and its full-text RSS at `https://globalvoices.org/feed/`. Added the disabled-by-default Global Voices catalog entry (International), and documented permission, attribution and limitations in `docs/article-reader.md`.
+- Full text is accepted only from the reviewed source ID, exact configured feed endpoint and publisher article URL. Requires author credit; oversized/missing fields, explicit republication/partnership or rights exceptions fall back. Custom feeds do not acquire full-text permission merely by supplying content:encoded.
+- Added `htmlparser2` to convert feed HTML into native paragraphs and validated, explicitly opened citation links. No HTML WebView, script execution, media, tracking-pixel or article-page requests. Reader shows author/publisher, publication time when supplied, original article link, licence and text-only changes before the body.
+- Added migration 6 (`article_bodies`), without changing shipped migrations. Article/body/queue writes are transactional; stored bodies are validated on read and corrupt bodies cannot hide queue items. Full text remains local and excluded from the existing cloud sync protocol. Reader navigation resets scroll per article; link-open failures are reported.
+- Tests cover parsing, attribution, unsafe links, source/endpoint authorization, rights exceptions, size limits, excerpts versus full text, transactional rollback, cache corruption, queue retention and body exclusion from cloud sync.
+- `npm install htmlparser2@^10.0.0 --legacy-peer-deps`: completed; npm reported 8 moderate audit findings. No broad audit-fix or unrelated dependency upgrades attempted.
+- `npm run typecheck`: PASS. `npm run lint`: PASS.
+- `npm test -- --runInBand`: initial failures were stale catalog/migration expectations and a UI test's React children-array assertion; corrected these tests. Latest full run on 2026-12-01 PASS: 28 suites / 151 tests.
+- `npx expo export --platform web`: PASS with the reader implementation. This is not Android acceptance or proof of browser RSS access.
+- Partial native check before restart: enabled Global Voices using Settings → Sources; its real headlines/excerpts loaded on Today. Full reader/offline queue acceptance was not completed because another app repeatedly took the shared emulator foreground.
+- Attempted a read-only second Pixel_6a instance: emulator rejected concurrent use unless all instances were read-only. Did not close or alter the existing user's instance.
+- Created the separate `Grape_Verification_021` AVD (without overwriting another AVD); its emulator exited with SIGSEGV (139). Stopped its own waiting adb process; no other apps/data were reset or removed.
+- After server restart on 2026-12-01, `adb devices -l` showed no devices. Relaunched Metro (`npx expo start --localhost --port 8082`) and attempted `/home/4urelius/Android/Sdk/emulator/emulator -avd Pixel_6a -port 5554 -no-window -no-audio -no-snapshot-save`. The emulator exited with SIGSEGV (139) during startup; adb briefly connected but shell operations returned “error: closed”. No wipe/reset/uninstall or data clearing was performed.
+- BLOCKER: working Android device/emulator needed to verify full-text reader, original/licence links, sequential queue navigation and saved full text after restart/offline. Task 2 is implemented but NOT acceptance-complete; stopped before task 3 as required. Resume native verification, not reimplementation.
+
+Not enough space between top bar of phone (notifications) and start of app text
+
+Status: Not started (earlier tasks blocked).
+
+Declutter all the app text from everywhere - There is so much, and there is no need to implement it. Instead, impelemnt a very first time greeter, with language selction and choice to start fresh or sign in to a seed account (like banana and coconut), and then for start fresh (also triggerable again from settings) a tutorial that explains how the app works. Once a user started, they shouldnt be bombarded with explanations everywhere. Grape aims to be as minimal as possible, with reading being the focus. Reading of articles, not of the app
+
+Status: Not started (earlier tasks blocked).
+
+Release verification: Task 1 is complete. Task 2's authorized-reader implementation passes typecheck, lint, web export and all 151 tests, but Android reader acceptance is blocked by emulator startup failures after restart. Tasks 3–4 have not started. Release notes are intentionally not written until all tasks and repository checks pass, as required by the release-plan contract. No versions changed; no release scripts, commit, tag, push or publish performed.

@@ -1,16 +1,26 @@
 import type { Article, Decision, NewsSource, QueueItem } from '../models/news';
 import { getDatabase } from './database';
+import { authorizedBody } from '../services/reader';
 
 interface ArticleRow {
   id: string; source_id: string; source_name: string; title: string;
   excerpt: string; url: string; published_at: string | null;
+  body?: string | null;
 }
 
 function fromRow(row: ArticleRow): Article {
-  return {
+  const article: Article = {
     id: row.id, sourceId: row.source_id, sourceName: row.source_name,
     title: row.title, excerpt: row.excerpt, url: row.url, publishedAt: row.published_at,
   };
+  try {
+    if (row.body) {
+      const body: unknown = JSON.parse(row.body);
+      const checked = authorizedBody({ ...article, body: body as Article['body'] });
+      if (checked) article.body = checked;
+    }
+  } catch { /* A damaged body never hides a saved queue item. */ }
+  return article;
 }
 
 export async function getEnabledSources(): Promise<Record<string, boolean>> {
@@ -70,6 +80,11 @@ export async function cacheArticles(articles: Article[]): Promise<void> {
         article.id, article.sourceId, article.sourceName, article.title, article.excerpt,
         article.url, article.publishedAt
       );
+      const body = authorizedBody(article);
+      if (body) await transaction.runAsync(
+        `INSERT INTO article_bodies (article_id, body) VALUES (?, ?)
+         ON CONFLICT(article_id) DO UPDATE SET body=excluded.body`, article.id, JSON.stringify(body)
+      );
     }
   });
 }
@@ -78,7 +93,8 @@ export async function getCachedArticles(sourceIds: string[]): Promise<Article[]>
   if (!sourceIds.length) return [];
   const db = await getDatabase();
   const rows = await db.getAllAsync<ArticleRow>(
-    `SELECT * FROM articles WHERE source_id IN (${sourceIds.map(() => '?').join(',')})
+    `SELECT a.*, b.body FROM articles a LEFT JOIN article_bodies b ON b.article_id = a.id
+     WHERE source_id IN (${sourceIds.map(() => '?').join(',')})
      ORDER BY published_at DESC LIMIT 150`, ...sourceIds
   );
   return rows.map(fromRow);
@@ -99,6 +115,11 @@ export async function saveDecision(article: Article, decision: Decision): Promis
       article.id, article.sourceId, article.sourceName, article.title, article.excerpt,
       article.url, article.publishedAt
     );
+    const body = authorizedBody(article);
+    if (body) await transaction.runAsync(
+      `INSERT INTO article_bodies (article_id, body) VALUES (?, ?)
+       ON CONFLICT(article_id) DO UPDATE SET body=excluded.body`, article.id, JSON.stringify(body)
+    );
     await transaction.runAsync(
       `INSERT INTO decisions (article_id, decision, decided_at) VALUES (?, ?, ?)
        ON CONFLICT(article_id) DO UPDATE SET decision=excluded.decision, decided_at=excluded.decided_at`,
@@ -110,8 +131,9 @@ export async function saveDecision(article: Article, decision: Decision): Promis
 export async function getQueue(): Promise<QueueItem[]> {
   const db = await getDatabase();
   const rows = await db.getAllAsync<ArticleRow & { decision: 'excerpt' | 'article'; decided_at: string }>(
-    `SELECT a.*, d.decision, d.decided_at FROM decisions d
-     JOIN articles a ON a.id = d.article_id WHERE d.decision IN ('excerpt','article')
+    `SELECT a.*, b.body, d.decision, d.decided_at FROM decisions d
+     JOIN articles a ON a.id = d.article_id LEFT JOIN article_bodies b ON b.article_id = a.id
+     WHERE d.decision IN ('excerpt','article')
      ORDER BY d.decided_at ASC`
   );
   return rows.map((row) => ({ article: fromRow(row), mode: row.decision, savedAt: row.decided_at }));

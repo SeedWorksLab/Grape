@@ -24,5 +24,13 @@ export interface WeatherForecast {
   cityId: number;
   date: string;
   fetchedAt: string;
-  periods: { hour: number; temperature: number; code: number }[];
+  periods: {
+    hour: number;
+    temperature: number;
+    code: number;
+    // Optional for forecasts cached by older app versions.
+    rain?: number;
+    snowfall?: number;
+    humidity?: number;
+  }[];
 }

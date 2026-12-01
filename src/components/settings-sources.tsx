@@ -22,7 +22,7 @@ export function SettingsSources() {
   const [saving, setSaving] = useState(false);
   const countries: Record<NonNullable<NewsSource['country']>, TranslationKey> = {
     Austria: 'countryAustria', Germany: 'countryGermany', UK: 'countryUK',
-    US: 'countryUS', Hungary: 'countryHungary',
+    US: 'countryUS', Hungary: 'countryHungary', International: 'countryInternational',
   };
   const selected = sources.filter((source) => enabled[source.id]);
   const filtered = sources.filter((source) =>
@@ -90,7 +90,6 @@ export function SettingsSources() {
           <ScrollView style={{ maxHeight: 340, minWidth: 300 }} keyboardShouldPersistTaps="always">
             {filtered.map((source) => (
               <List.Item key={source.id} title={source.name}
-                description={source.country ? t(countries[source.country]) : t('customSource')}
                 onPress={() => { if (!saving) void toggle(source.id); }}
                 left={() => <Checkbox status={enabled[source.id] ? 'checked' : 'unchecked'} disabled={saving} />}
                 right={source.id.startsWith('custom:') ? () => (
@@ -105,12 +104,6 @@ export function SettingsSources() {
           </ScrollView>
         </Menu>
       </View>
-      <Text variant="bodySmall" style={{ marginTop: 12 }}>
-        {selected.length ? t('selectedSummary', {
-          names: selected.slice(0, 4).map((source) => source.name).join(', '),
-          more: selected.length > 4 ? t('andMore', { count: selected.length - 4 }) : '',
-        }) : t('noSelected')}
-      </Text>
       <Button icon={formOpen ? 'chevron-up' : 'plus'} onPress={() => setFormOpen(!formOpen)}
         style={{ alignSelf: 'flex-start', marginTop: 18 }}>
         {t('addOwnFeed')}

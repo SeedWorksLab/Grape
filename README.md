@@ -9,9 +9,13 @@ An Android-first news reader from [SeedWorks Lab](https://seedworkslab.de/apps/g
 ## Features
 
 - An editorial, paper-inspired interface with light and dark Material 3 themes.
+- A one-time welcome with language selection and optional Seed login, followed by
+  an interactive, local-only practice tour. Replay it in Settings → Quick tour.
+  Skipping or finishing is remembered on this device; practice never changes
+  publishers or saved articles.
 - Choose from a searchable catalog of RSS feeds from Austria, Germany, the UK, the US and Hungary, or add your own HTTPS RSS feed and publisher domain. Built-in sources start off: no publisher is contacted until selected. Adding a custom feed selects and contacts it. Coverage is not a guarantee of completeness or real-time delivery; feeds can change or stop working.
 - Triage headlines into **skip**, **save a short feed excerpt**, or **save the publisher link**. The short text is a publisher-supplied feed description, **not an AI summary**.
-- A locally stored reading queue with source attribution and an external link to the publisher. Full articles remain at the publisher; Grape does not bypass subscriptions or copy their content.
+- A locally stored reading queue with source attribution and an external link to the publisher. Authorized Global Voices feed articles can be read as a clean text-only edition in Grape, including offline. Author, original link and CC BY 3.0 attribution remain visible. Other publishers and rights-exception articles retain an excerpt/link fallback; no subscription bypass. See [reader permissions and limits](docs/article-reader.md).
 - An official GitHub release feed, optional startup update checks and a manual
   “Check now” action. On Android, “Download & install” uses a system download
   notification and opens Android’s confirmation screen. No silent installation.
@@ -41,7 +45,9 @@ An Android-first news reader from [SeedWorks Lab](https://seedworkslab.de/apps/g
   its request logs may be retained for up to 90 days. Turning weather off stops
   weather requests and cancels in-flight requests.
 - The compact forecast shows 08:00, 12:00 and 16:00 snapshots in the selected
-  city’s timezone, in Celsius, with fetch time and Open-Meteo attribution.
+  city’s timezone: Celsius, rain in mm, snowfall in cm when applicable, and relative
+  humidity. A circular refresh icon sits at the top right; Open-Meteo/CC BY 4.0
+  attribution is available in Settings → Today → Details.
   Current-day cached forecasts remain visible offline; old-day and other-city
   forecasts are hidden. Forecasts refresh while the app is active (at most hourly
   automatically, also on city/date changes); there is no background weather task.
@@ -81,6 +87,15 @@ npm test -- --runInBand
 ```
 
 `npm run web` is for interface development only: publisher RSS endpoints may reject browser requests because of CORS. Electron and a hosted web app are planned, not released. The supplied logo and derived icons live in `assets/`.
+
+### Experimental Provider debug APK
+
+Normal builds are unchanged. `GRAPE_PROVIDER_DEBUG=1` enables a separately
+identified, debug-only Android app with explicit, on-demand article-page text
+extraction and ad/overlay removal. This is not officially endorsed by Grape or
+SeedWorks Lab and is not intended for regular users or daily use. It cannot
+recover subscription text withheld by a publisher's server. See the
+[build instructions, limitations and acceptance checks](docs/provider-debug.md).
 
 ## Seed account and cloud sync
 

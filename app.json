@@ -2,13 +2,13 @@
   "expo": {
     "name": "Grape",
     "slug": "grape",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "scheme": "grape",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
     "android": {
       "package": "lab.seedworks.grape",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",

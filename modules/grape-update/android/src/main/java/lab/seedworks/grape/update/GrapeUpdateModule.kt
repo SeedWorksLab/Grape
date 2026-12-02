@@ -38,6 +38,7 @@ class GrapeUpdateModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("GrapeUpdate")
+    Constant("supportedAbis") { android.os.Build.SUPPORTED_ABIS.toList() }
 
     AsyncFunction("downloadAndInstall") Coroutine { url: String, version: String ->
       check(busy.compareAndSet(false, true)) { "An update is already downloading." }

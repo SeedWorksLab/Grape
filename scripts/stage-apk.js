@@ -9,12 +9,21 @@ if (!['release', 'debug'].includes(variant) || process.argv.length !== 3) {
   console.error('Usage: node scripts/stage-apk.js <release|debug>');
   process.exit(1);
 }
-const name = `app-${variant}.apk`;
-const source = path.join('android', 'app', 'build', 'outputs', 'apk', variant, name);
-const target = path.join('build', 'apks', name);
-if (!fs.statSync(source).isFile() || fs.statSync(source).size === 0) {
-  throw new Error(`Missing or empty APK: ${source}`);
+const names = variant === 'release'
+  ? ['universal', 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'].map((abi) => `app-${abi}-release.apk`)
+  : ['app-release.apk'];
+const copies = names.map((name) => ({
+  source: path.join('android', 'app', 'build', 'outputs', 'apk', 'release', name),
+  target: path.join('build', 'apks', variant === 'debug' ? 'app-debug.apk'
+    : name === 'app-universal-release.apk' ? 'app-release.apk' : name),
+}));
+for (const { source } of copies) {
+  if (!fs.statSync(source).isFile() || fs.statSync(source).size === 0) {
+    throw new Error(`Missing or empty APK: ${source}`);
+  }
 }
-fs.mkdirSync(path.dirname(target), { recursive: true });
-fs.copyFileSync(source, target);
-console.log(`Preserved ${source} as ${target}`);
+for (const { source, target } of copies) {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(source, target);
+  console.log(`Preserved ${source} as ${target}`);
+}

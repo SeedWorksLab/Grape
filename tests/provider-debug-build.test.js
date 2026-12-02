@@ -26,13 +26,18 @@ describe('provider debug build flag', () => {
     process.env.GRAPE_PROVIDER_DEBUG = 'true';
     expect(configure).toThrow();
   });
-  it('adds an idempotent native release guard and removes it when returning to normal', () => {
+  it('guards the isolated identity and bundle flag, permits standalone release builds, and removes stale guards', () => {
     const { configureGradle } = require('../plugins/provider-debug');
     const base = 'apply plugin: "com.android.application"\n';
     const flagged = configureGradle(base, true);
     expect(flagged).toContain('throw new GradleException');
-    expect(flagged).toContain('contains("release")');
+    expect(flagged).toContain('android.defaultConfig.applicationId != "lab.seedworks.grape.providerdebug"');
+    expect(flagged).toContain('System.getenv("GRAPE_PROVIDER_DEBUG") != "1"');
+    expect(flagged).not.toContain('contains("release")');
     expect(configureGradle(flagged, true)).toBe(flagged);
     expect(configureGradle(flagged, false)).toBe(base);
+    const legacy = base + '\n// Grape provider debug: debug APKs only\nold guard\n// End Grape provider debug\n';
+    expect(configureGradle(legacy, true)).toBe(flagged);
+    expect(configureGradle(legacy, false)).toBe(base);
   });
 });

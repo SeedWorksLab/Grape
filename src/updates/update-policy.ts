@@ -1,4 +1,5 @@
 import { compareStableVersions } from './release-notes';
+import { selectApkName } from '../utils/apk-name';
 
 const REPOSITORY = 'https://github.com/SeedWorksLab/Grape';
 export interface AppUpdate {
@@ -7,7 +8,8 @@ export interface AppUpdate {
   apkUrl: string;
 }
 
-export function availableUpdate(payload: unknown, current: string, ignored: string | null): AppUpdate | null {
+export function availableUpdate(payload: unknown, current: string, ignored: string | null,
+  supportedAbis: readonly string[] = []): AppUpdate | null {
   if (!payload || typeof payload !== 'object') return null;
   const release = payload as Record<string, unknown>;
   if (release.draft === true || release.prerelease === true || typeof release.tag_name !== 'string' ||
@@ -20,14 +22,15 @@ export function availableUpdate(payload: unknown, current: string, ignored: stri
   const url = `${REPOSITORY}/releases/tag/${release.tag_name}`;
   if (release.html_url !== url || !Array.isArray(release.assets)) return null;
   const prefix = `${REPOSITORY}/releases/download/${release.tag_name}/`;
+  const assets: { name: string; url: string }[] = [];
   for (const raw of release.assets) {
     if (!raw || typeof raw !== 'object') continue;
     const asset = raw as Record<string, unknown>;
-    // Keep the historical filename, but never offer Provider debug assets.
-    if (asset.name !== `grape-${version}.apk` && asset.name !== 'Grape.apk') continue;
     if (typeof asset.name !== 'string' ||
-        asset.browser_download_url !== prefix + asset.name) continue;
-    return { version, url, apkUrl: prefix + asset.name };
+         asset.browser_download_url !== prefix + asset.name) continue;
+    assets.push({ name: asset.name, url: prefix + asset.name });
   }
-  return null;
+  const name = selectApkName('Grape', version, assets.map((asset) => asset.name), supportedAbis);
+  const apk = assets.find((asset) => asset.name === name);
+  return apk ? { version, url, apkUrl: apk.url } : null;
 }

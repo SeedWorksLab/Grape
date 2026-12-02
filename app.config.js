@@ -12,6 +12,6 @@ module.exports = () => {
       android: { ...base.android, package: 'lab.seedworks.grape.providerdebug' },
     } : {}),
     extra: { ...base.extra, providerDebug: enabled },
-    plugins: [...base.plugins, ['./plugins/provider-debug', { enabled }]],
+    plugins: [...base.plugins, './plugins/with-small-apks', ['./plugins/provider-debug', { enabled }]],
   };
 };

@@ -11,6 +11,7 @@ tag_prefix = "v"
 staging_dir = "build/releases"
 title = "{name} {version}"
 checksums = true
+ordered_assets = true
 
 [version]
 command = ["node", "scripts/update-version.js", "{version}"]
@@ -53,7 +54,7 @@ run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--cl
 
 [[build.steps]]
 name = "Build release APK"
-run = ["./gradlew", "assembleRelease", "--no-daemon"]
+run = ["./gradlew", "assembleRelease", "-Pseedworks.splitApks=true", "--no-daemon"]
 cwd = "android"
 
 [[build.steps]]
@@ -66,10 +67,10 @@ run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--cl
 env = { GRAPE_PROVIDER_DEBUG = "1" }
 
 [[build.steps]]
-name = "Build Provider debug APK"
-run = ["./gradlew", "assembleDebug", "--no-daemon"]
+name = "Build standalone optimized Provider debug APK"
+run = ["./gradlew", "assembleRelease", "--no-daemon"]
 cwd = "android"
-env = { GRAPE_PROVIDER_DEBUG = "1", NODE_ENV = "development" }
+env = { GRAPE_PROVIDER_DEBUG = "1", NODE_ENV = "production" }
 
 [[build.steps]]
 name = "Preserve Provider debug APK"
@@ -86,7 +87,31 @@ platform = "Android"
 purpose = "Android APK signed with the Expo debug keystore, for manual sideloading; not an automatic update."
 
 [[artifacts]]
+path = "build/apks/app-arm64-v8a-release.apk"
+name = "grape-{version}-arm64-v8a.apk"
+platform = "Android (ARM64)"
+purpose = "Smaller APK for modern Android phones."
+
+[[artifacts]]
+path = "build/apks/app-armeabi-v7a-release.apk"
+name = "grape-{version}-armeabi-v7a.apk"
+platform = "Android (ARMv7)"
+purpose = "Smaller APK for 32-bit ARM devices."
+
+[[artifacts]]
+path = "build/apks/app-x86-release.apk"
+name = "grape-{version}-x86.apk"
+platform = "Android (x86)"
+purpose = "Smaller APK for 32-bit Intel devices/emulators."
+
+[[artifacts]]
+path = "build/apks/app-x86_64-release.apk"
+name = "grape-{version}-x86_64.apk"
+platform = "Android (x86_64)"
+purpose = "Smaller APK for 64-bit Intel devices/emulators."
+
+[[artifacts]]
 path = "build/apks/app-debug.apk"
 name = "grape-{version}-debug.apk"
 platform = "Android (Provider debug)"
-purpose = "Experimental Provider debug APK; requires Metro. Not officially endorsed by Grape or SeedWorks Lab; for feature checking only, not regular or daily use."
+purpose = "Standalone optimized experimental Provider debug APK; no Metro required. Not officially endorsed by Grape or SeedWorks Lab; for feature checking only, not regular or daily use."

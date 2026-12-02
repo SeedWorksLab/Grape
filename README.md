@@ -91,7 +91,7 @@ npm test -- --runInBand
 ### Experimental Provider debug APK
 
 Normal builds are unchanged. `GRAPE_PROVIDER_DEBUG=1` enables a separately
-identified, debug-only Android app with explicit, on-demand article-page text
+identified, experimental Android app with explicit, on-demand article-page text
 extraction and ad/overlay removal. This is not officially endorsed by Grape or
 SeedWorks Lab and is not intended for regular users or daily use. It cannot
 recover subscription text withheld by a publisher's server. See the
@@ -144,9 +144,11 @@ commit the work before running `npm run release -- <version> --github --agent-no
 The central SeedWorks `seed` CLI must be on PATH. `--github` creates a draft;
 publication remains a user action. See `release-plans/README.md`.
 
-The workflow builds `grape-<version>.apk` plus a separately identified
-`grape-<version>-debug.apk` for Provider debug checks. The debug APK requires
-Metro and is never offered by normal Grape's updater. See
+The workflow builds universal `grape-<version>.apk`, smaller per-architecture
+APKs, plus a separately identified `grape-<version>-debug.apk` for Provider debug
+checks. The updater prefers a compatible architecture with universal fallback;
+see [package sizes and device acceptance](docs/package-size.md). The distributed debug APK
+embeds its JavaScript and runs without Metro; it is never offered by normal Grape's updater. See
 [Provider debug build details](docs/provider-debug.md).
 Expo's default release build uses the debug
 keystore; review signing before distribution, keep a stable private signing key

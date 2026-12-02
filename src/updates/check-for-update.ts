@@ -1,4 +1,5 @@
 import { availableUpdate, type AppUpdate } from './update-policy';
+import { getSupportedAbis } from './supported-abis';
 
 export async function checkForUpdate(current: string, ignored: string | null, signal?: AbortSignal): Promise<AppUpdate | null> {
   const controller = new AbortController();
@@ -17,7 +18,7 @@ export async function checkForUpdate(current: string, ignored: string | null, si
     )]);
     if (response.status === 404) return null;
     if (!response.ok) throw new Error('Update check failed');
-    return availableUpdate(await Promise.race([deadline, response.json()]), current, ignored);
+    return availableUpdate(await Promise.race([deadline, response.json()]), current, ignored, getSupportedAbis());
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', abort);

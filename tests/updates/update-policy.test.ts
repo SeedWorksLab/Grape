@@ -34,6 +34,21 @@ test('selects the normal versioned APK even when the debug asset is listed first
   payload.assets = [asset('grape-1.2.0-debug.apk')];
   expect(availableUpdate(payload, '1.0.0', null)).toBeNull();
 });
+
+test('selects device ABI order, with universal fallback and no debug/incompatible fallback', () => {
+  const asset = (name: string) => ({
+    name, browser_download_url: `${url}/releases/download/v1.2.0/${name}`,
+  });
+  const payload = { ...release(), assets: [
+    asset('grape-1.2.0-x86.apk'), asset('grape-1.2.0-debug.apk'), asset('grape-1.2.0.apk'),
+    asset('grape-1.2.0-armeabi-v7a.apk'), asset('grape-1.2.0-arm64-v8a.apk'),
+  ] };
+  expect(availableUpdate(payload, '1.0.0', null, ['arm64-v8a', 'armeabi-v7a'])?.apkUrl)
+    .toContain('-arm64-v8a.apk');
+  expect(availableUpdate(payload, '1.0.0', null)?.apkUrl).toContain('/grape-1.2.0.apk');
+  expect(availableUpdate({ ...payload, assets: payload.assets.slice(0, 2) }, '1.0.0', null, ['arm64-v8a']))
+    .toBeNull();
+});
 test.each([
   'https://github.com/SeedWorksLab/Banana/releases/download/v1.2.0/Grape.apk',
   'http://github.com/SeedWorksLab/Grape/releases/download/v1.2.0/Grape.apk',

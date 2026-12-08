@@ -11,7 +11,7 @@
 
 Only in explicitly enabled Provider debug mode, experiments may use any scraping, paywall-bypass or ad-removal techniques and supporting technology to test reading articles from any publisher they can successfully scrape inside the app, without ads or paywalls. The mode must be off by default and isolated from normal reading and background activity.
 
-Provider debug mode is **not officially endorsed by Grape or SeedWorks Lab**. It is intended only for checking experimental provider capabilities, **not for regular users or daily use**; entry points and the active mode must clearly state this. This development-policy exception does not grant legal authorization, publisher rights or redistribution rights, and does not waive other trust boundaries. See `AGENTS.md` for the governing safeguards. This policy does not imply the mode is implemented or available.
+Provider debug mode is **not officially endorsed by Grape or SeedWorks Lab**. It is intended only for checking experimental provider capabilities, **not for regular users or daily use**; entry points and the active mode must clearly state this. Android exposes it as a local Settings switch in the single Grape app. This development-policy exception does not grant legal authorization, publisher rights or redistribution rights, and does not waive other trust boundaries. See `AGENTS.md` for the governing safeguards.
 
 ## Decisions still needed
 

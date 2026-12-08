@@ -1,4 +1,10 @@
 export const readerEn = {
+  debugTitle: 'Provider debug · experimental',
+  debugDisclosure: 'For testing only, not for regular users or daily reading. Not officially endorsed by Grape or SeedWorks Lab. In the queue, “Extract article” contacts the publisher and shares your IP address. Extracted text stays on screen; it is never saved or synced.',
+  debugExtract: 'Extract article',
+  debugResult: 'Experimental extraction',
+  debugUnavailable: 'Couldn’t extract a readable article. You can retry or open the original below.',
+  debugSettingError: 'Couldn’t access the local Provider debug setting.',
   readerBy: 'By {author}',
   readerLicense: 'CC BY 3.0 · licence ↗',
   readerChanges: 'Text-only edition. Formatting changed; images and embeds omitted.',
@@ -8,6 +14,12 @@ export const readerEn = {
   readerLinkError: 'Could not open this link.',
 };
 export const readerDe: Record<keyof typeof readerEn, string> = {
+  debugTitle: 'Anbieter-Debugmodus · experimentell',
+  debugDisclosure: 'Nur zum Testen, nicht für reguläre Nutzer oder die tägliche Lektüre. Nicht offiziell von Grape oder SeedWorks Lab unterstützt. „Artikel extrahieren“ in der Leseliste kontaktiert den Verlag und übermittelt deine IP-Adresse. Der Text wird nur angezeigt, weder gespeichert noch synchronisiert.',
+  debugExtract: 'Artikel extrahieren',
+  debugResult: 'Experimentell extrahierter Text',
+  debugUnavailable: 'Kein lesbarer Artikel extrahiert. Versuche es erneut oder öffne unten das Original.',
+  debugSettingError: 'Kein Zugriff auf die lokale Debug-Einstellung.',
   readerBy: 'Von {author}',
   readerLicense: 'CC BY 3.0 · Lizenz ↗',
   readerChanges: 'Textausgabe. Formatierung geändert; Bilder und Einbettungen ausgelassen.',
@@ -17,6 +29,12 @@ export const readerDe: Record<keyof typeof readerEn, string> = {
   readerLinkError: 'Link konnte nicht geöffnet werden.',
 };
 export const readerHu: Record<keyof typeof readerEn, string> = {
+  debugTitle: 'Szolgáltatói hibakeresés · kísérleti',
+  debugDisclosure: 'Csak tesztelésre, nem általános vagy mindennapi használatra. A Grape és a SeedWorks Lab hivatalosan nem támogatja. Az olvasási listában a „Cikk kinyerése” gomb kapcsolatba lép a kiadóval, aki így látja az IP-címedet. A kinyert szöveg csak a képernyőn jelenik meg, nem mentjük és nem szinkronizáljuk.',
+  debugExtract: 'Cikk kinyerése',
+  debugResult: 'Kísérletileg kinyert szöveg',
+  debugUnavailable: 'Nem sikerült olvasható cikket kinyerni. Próbáld újra, vagy nyisd meg alább az eredetit.',
+  debugSettingError: 'Nem sikerült elérni a helyi hibakeresési beállítást.',
   readerBy: 'Szerző: {author}',
   readerLicense: 'CC BY 3.0 · licenc ↗',
   readerChanges: 'Szöveges kiadás. A formázás módosult; képek és beágyazások nélkül.',

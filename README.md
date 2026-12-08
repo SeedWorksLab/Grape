@@ -88,14 +88,12 @@ npm test -- --runInBand
 
 `npm run web` is for interface development only: publisher RSS endpoints may reject browser requests because of CORS. Electron and a hosted web app are planned, not released. The supplied logo and derived icons live in `assets/`.
 
-### Experimental Provider debug APK
+### Experimental Provider debug mode
 
-Normal builds are unchanged. `GRAPE_PROVIDER_DEBUG=1` enables a separately
-identified, experimental Android app with explicit, on-demand article-page text
-extraction and ad/overlay removal. This is not officially endorsed by Grape or
-SeedWorks Lab and is not intended for regular users or daily use. It cannot
-recover subscription text withheld by a publisher's server. See the
-[build instructions, limitations and acceptance checks](docs/provider-debug.md).
+In the Android app, **Settings → Provider debug** enables an **Extract article**
+button in the queue reader. The switch starts off and applies only on this device.
+This experiment is not officially endorsed by Grape or SeedWorks Lab and is not
+intended for regular users or daily use. See [how extraction works and its limits](docs/provider-debug.md).
 
 ## Seed account and cloud sync
 
@@ -144,12 +142,8 @@ commit the work before running `npm run release -- <version> --github --agent-no
 The central SeedWorks `seed` CLI must be on PATH. `--github` creates a draft;
 publication remains a user action. See `release-plans/README.md`.
 
-The workflow builds universal `grape-<version>.apk`, smaller per-architecture
-APKs, plus a separately identified `grape-<version>-debug.apk` for Provider debug
-checks. The updater prefers a compatible architecture with universal fallback;
-see [package sizes and device acceptance](docs/package-size.md). The distributed debug APK
-embeds its JavaScript and runs without Metro; it is never offered by normal Grape's updater. See
-[Provider debug build details](docs/provider-debug.md).
+The workflow builds one universal `grape-<version>.apk`. See
+[package sizes and device acceptance](docs/package-size.md).
 Expo's default release build uses the debug
 keystore; review signing before distribution, keep a stable private signing key
 for production upgrades, and never commit that key. The release workflow does not

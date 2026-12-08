@@ -3,9 +3,9 @@
 Grape reads full text only through a reviewed source adapter. A custom RSS feed,
 an accessible web page or `content:encoded` alone does not grant republication
 rights. No article-page scraper, subscription bypass, remote reader service or
-HTML WebView is used in normal builds. A separate, compilation-flagged
-[Provider debug build](provider-debug.md) has experimental page extraction;
-it does not change this authorized-reader policy for normal Grape.
+HTML WebView is used in normal reading. The Android app's opt-in
+[Provider debug setting](provider-debug.md) enables a separate, manual
+page-extraction action; it does not change the authorized reader.
 
 ## Global Voices
 

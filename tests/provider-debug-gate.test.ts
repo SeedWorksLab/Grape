@@ -1,26 +1,15 @@
-describe('provider debug runtime gate', () => {
-  // Initialize Expo's lazy fetch global before isolating/mocking native modules.
-  beforeAll(() => { void globalThis.fetch; });
-  test.each([
-    ['android', true, 'lab.seedworks.grape.providerdebug', true],
-    ['android', false, 'lab.seedworks.grape.providerdebug', false],
-    ['android', true, 'lab.seedworks.grape', false],
-    ['web', true, 'lab.seedworks.grape.providerdebug', false],
-    ['ios', true, 'lab.seedworks.grape.providerdebug', false],
-  ])('standalone production JS: platform %s / flag %s / installed package %s => %s', (os, flag, id, expected) => {
-    const previous = __DEV__;
-    Object.assign(globalThis, { __DEV__: false });
-    jest.doMock('react-native', () => ({ Platform: { OS: os } }));
-    jest.doMock('expo-constants', () => ({ __esModule: true, default: {
-      expoConfig: { extra: { providerDebug: flag } },
-    } }));
-    jest.doMock('expo-application', () => ({ applicationId: id }));
-    try {
-      jest.isolateModules(() => {
-        expect(require('../src/config/provider-debug').PROVIDER_DEBUG).toBe(expected);
-      });
-    } finally {
-      Object.assign(globalThis, { __DEV__: previous });
-    }
-  });
+import { Platform } from 'react-native';
+import { getPreference } from '../src/database/today';
+import { readProviderDebug } from '../src/database/provider-debug';
+jest.mock('../src/database/today', () => ({ getPreference: jest.fn() }));
+
+test.each([
+  ['android', null, false], ['android', 'true', false], ['android', false, false],
+  ['android', true, true], ['web', true, false], ['ios', true, false],
+] as const)('platform %s / stored consent %p enables extraction: %s', async (os, stored, expected) => {
+  const platform = jest.replaceProperty(Platform, 'OS', os);
+  try {
+    jest.mocked(getPreference).mockResolvedValue(stored);
+    expect(await readProviderDebug()).toBe(expected);
+  } finally { platform.restore(); }
 });

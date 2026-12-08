@@ -4,6 +4,8 @@ import { Page } from '../../components/page';
 import { useLanguage } from '../../localization/language-context';
 import { UpdateSettings } from '../../components/update-controls';
 import { SeedAccountRow } from '../../components/seed-account';
+import { supportsProviderDebug } from '../../database/provider-debug';
+import { ProviderDebugSetting } from '../../components/provider-debug-setting';
 
 export default function Settings() {
   const router = useRouter();
@@ -62,6 +64,7 @@ export default function Settings() {
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
           onPress={() => router.push('/settings/about')}
           accessibilityRole="button" accessibilityLabel={t('sectionAbout')} testID="settings-about" />
+        {supportsProviderDebug() ? <ProviderDebugSetting /> : null}
       </Card>
       <Text variant="labelMedium" style={{ marginTop: 24, textAlign: 'center' }}>Grape · SeedWorks Lab</Text>
     </Page>

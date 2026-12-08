@@ -6,11 +6,12 @@ import { Page } from '../components/page';
 import { useNews } from '../data/news-context';
 import { useLanguage } from '../localization/language-context';
 import { ArticleContent } from '../components/article-content';
-import { PROVIDER_DEBUG } from '../config/provider-debug';
+import { useProviderDebug } from '../data/provider-debug-context';
 import { ProviderDebugReader } from '../components/provider-debug-reader';
 
 export default function Reader() {
   const { t } = useLanguage();
+  const { enabled: providerDebug } = useProviderDebug();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { queue, remove } = useNews();
@@ -42,7 +43,7 @@ export default function Reader() {
       title={item?.article.title ?? t('caughtUp')}>
       {item ? <>
         <ArticleContent article={item.article} mode={item.mode} openLink={(url) => void openLink(url)} />
-        {PROVIDER_DEBUG ? <ProviderDebugReader key={item.article.id} url={item.article.url} /> : null}
+        {providerDebug ? <ProviderDebugReader key={item.article.id} url={item.article.url} /> : null}
         <Button style={{ marginTop: 28 }} mode="outlined" onPress={() => void openLink(item.article.url)}>
           {t('readAt', { name: item.article.sourceName })}
         </Button>

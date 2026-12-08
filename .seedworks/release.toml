@@ -34,7 +34,6 @@ android_ndk = "27.1.12297006"
 
 [build.env]
 CI = "1"
-GRAPE_PROVIDER_DEBUG = "0"
 
 [[build.steps]]
 name = "Check TypeScript"
@@ -42,76 +41,33 @@ run = ["npm", "run", "typecheck"]
 
 [[build.steps]]
 name = "Run unit tests"
+needs = ["Check TypeScript"]
 run = ["npm", "test", "--", "--runInBand"]
 
 [[build.steps]]
 name = "Check lint"
+needs = ["Run unit tests"]
 run = ["npm", "run", "lint"]
 
 [[build.steps]]
 name = "Generate native Android project"
+needs = ["Check lint"]
 run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--clean"]
 
 [[build.steps]]
 name = "Build release APK"
-run = ["./gradlew", "assembleRelease", "-Pseedworks.splitApks=true", "--no-daemon"]
-cwd = "android"
-
-[[build.steps]]
-name = "Preserve normal APK before generating the debug project"
-run = ["node", "scripts/stage-apk.js", "release"]
-
-[[build.steps]]
-name = "Generate Provider debug Android project"
-run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--clean"]
-env = { GRAPE_PROVIDER_DEBUG = "1" }
-
-[[build.steps]]
-name = "Build standalone optimized Provider debug APK"
+needs = ["Generate native Android project"]
 run = ["./gradlew", "assembleRelease", "--no-daemon"]
 cwd = "android"
-env = { GRAPE_PROVIDER_DEBUG = "1", NODE_ENV = "production" }
 
 [[build.steps]]
-name = "Preserve Provider debug APK"
-run = ["node", "scripts/stage-apk.js", "debug"]
-
-[[build.steps]]
-name = "Restore normal native Android configuration"
-run = ["npx", "expo", "prebuild", "--platform", "android", "--no-install", "--clean"]
+name = "Stage universal APK"
+needs = ["Build release APK"]
+run = ["node", "scripts/stage-apk.js"]
 
 [[artifacts]]
 path = "build/apks/app-release.apk"
 name = "grape-{version}.apk"
+build_steps = ["Stage universal APK"]
 platform = "Android"
 purpose = "Android APK signed with the Expo debug keystore, for manual sideloading; not an automatic update."
-
-[[artifacts]]
-path = "build/apks/app-arm64-v8a-release.apk"
-name = "grape-{version}-arm64-v8a.apk"
-platform = "Android (ARM64)"
-purpose = "Smaller APK for modern Android phones."
-
-[[artifacts]]
-path = "build/apks/app-armeabi-v7a-release.apk"
-name = "grape-{version}-armeabi-v7a.apk"
-platform = "Android (ARMv7)"
-purpose = "Smaller APK for 32-bit ARM devices."
-
-[[artifacts]]
-path = "build/apks/app-x86-release.apk"
-name = "grape-{version}-x86.apk"
-platform = "Android (x86)"
-purpose = "Smaller APK for 32-bit Intel devices/emulators."
-
-[[artifacts]]
-path = "build/apks/app-x86_64-release.apk"
-name = "grape-{version}-x86_64.apk"
-platform = "Android (x86_64)"
-purpose = "Smaller APK for 64-bit Intel devices/emulators."
-
-[[artifacts]]
-path = "build/apks/app-debug.apk"
-name = "grape-{version}-debug.apk"
-platform = "Android (Provider debug)"
-purpose = "Standalone optimized experimental Provider debug APK; no Metro required. Not officially endorsed by Grape or SeedWorks Lab; for feature checking only, not regular or daily use."

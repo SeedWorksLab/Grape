@@ -1,6 +1,7 @@
 # Smaller Android downloads
 
-Local release-build measurements on 2026-12-02:
+Historical measurements from the split-build experiment on 2026-12-02
+(the default workflow now builds only universal APKs):
 
 | APK | Size |
 | --- | ---: |
@@ -19,22 +20,20 @@ These are local builds, not published releases; device acceptance remains pendin
 shrinking and native-library compression across Expo prebuilds. Compression
 trades some installed space for smaller downloads.
 
-The release build enables ABI splits with `-Pseedworks.splitApks=true`.
-It keeps `grape-<version>.apk` as a universal compatibility fallback and adds
-`grape-<version>-<abi>.apk` for `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64`.
-ARM64 is appropriate for most modern phones. All outputs retain the existing
+The default release build produces only universal `app-release.apk`, published
+as `grape-<version>.apk`, with all supported architectures. No
+architecture-specific APKs are compiled or collected by the release workflow.
+Shrinking and compression remain enabled. Splits require the explicit manual
+Gradle option `-Pseedworks.splitApks=true`, outside the default release workflow.
+All outputs retain the existing
 normal app identity, version code and signing configuration.
 
 The updater follows Android's supported-ABI order and validates each asset's
 exact official release URL. Universal and historical `Grape.apk` assets remain
 fallbacks; Provider debug and incompatible builds never qualify.
 
-All five normal release APKs are staged outside `android/` before the workflow
-regenerates the Provider debug project. The separately identified Provider debug
-APK now uses the same optimized release configuration, with an embedded bundle
-and no Metro requirement; it is not split. Normal development builds do not
-enable splits. The universal artifact is first, and `ordered_assets = true`
-uploads assets serially.
+The single universal APK is staged outside `android/` in `build/apks/`.
+Provider debug is a local Settings switch in that same app.
 
 Before distribution, test release startup, saved queues/SQLite and update
 installation on a connected device, including existing-data preservation,

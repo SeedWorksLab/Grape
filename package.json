@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
+    "@mozilla/readability": "^0.6.0",
     "@supabase/supabase-js": "^2.119.2",
     "expo": "~57.0.24",
     "expo-application": "~57.0.3",
@@ -36,6 +37,7 @@
     "expo-status-bar": "~57.0.1",
     "fast-xml-parser": "^5.2.5",
     "htmlparser2": "^10.1.0",
+    "linkedom": "0.18.12",
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-paper": "^5.15.3",
@@ -58,7 +60,10 @@
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^linkedom/worker$": "linkedom"
+    }
   },
   "overrides": {
     "decode-uri-component": "^0.5.1"

@@ -9,6 +9,7 @@ import { UpdateProvider } from '../data/update-context';
 import { UpdateNotifier } from '../components/update-controls';
 import { CloudProvider } from '../data/cloud-context';
 import { OnboardingProvider, useOnboarding } from '../data/onboarding-context';
+import { ProviderDebugPreference } from '../data/provider-debug-context';
 
 function AppLayout() {
   const theme = useGrapeTheme();
@@ -52,5 +53,5 @@ function AppLayout() {
 }
 
 export default function RootLayout() {
-  return <CloudProvider><LanguageProvider><OnboardingProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></OnboardingProvider></LanguageProvider></CloudProvider>;
+  return <CloudProvider><LanguageProvider><ProviderDebugPreference><OnboardingProvider><NewsProvider><TodayProvider><UpdateProvider><AppLayout /></UpdateProvider></TodayProvider></NewsProvider></OnboardingProvider></ProviderDebugPreference></LanguageProvider></CloudProvider>;
 }
